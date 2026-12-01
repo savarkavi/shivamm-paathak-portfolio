@@ -60,13 +60,6 @@ export type SanityImageHotspot = {
   width: number;
 };
 
-export type ClientReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "client";
-};
-
 export type WorkCategoryReference = {
   _ref: string;
   _type: "reference";
@@ -87,7 +80,7 @@ export type Project = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  client: ClientReference;
+  client: string;
   shootTitle?: string;
   slug: Slug;
   category: WorkCategoryReference;
@@ -133,16 +126,6 @@ export type Slug = {
   _type: "slug";
   current: string;
   source?: string;
-};
-
-export type Client = {
-  _id: string;
-  _type: "client";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  name: string;
-  slug: Slug;
 };
 
 export type WorkCategory = {
@@ -258,12 +241,10 @@ export type AllSanitySchemaTypes =
   | AboutPage
   | SanityImageCrop
   | SanityImageHotspot
-  | ClientReference
   | WorkCategoryReference
   | SanityFileAssetReference
   | Project
   | Slug
-  | Client
   | WorkCategory
   | SanityImagePaletteSwatch
   | SanityImagePalette
@@ -276,7 +257,7 @@ export type AllSanitySchemaTypes =
 
 // Source: src/sanity/lib/queries.ts
 // Variable: WORK_CATEGORIES_QUERY
-// Query: *[_type == "workCategory"]    | order(order asc, title asc) {      _id,      title,      "slug": slug.current,      order,      "projects": *[_type == "project" && category._ref == ^._id]        | order(_createdAt desc)[0...4] {          _id,          "fallbackAlt": coalesce(shootTitle, client->name, "Project preview"),          "galleryImages": gallery[_type == "galleryImage"][0...4] {            alt,            "assetId": asset->_id,            "url": asset->url,            "width": asset->metadata.dimensions.width,            "height": asset->metadata.dimensions.height,            "blurDataURL": asset->metadata.lqip          }        }    }
+// Query: *[_type == "workCategory"]    | order(order asc, title asc) {      _id,      title,      "slug": slug.current,      order,      "projects": *[_type == "project" && category._ref == ^._id]        | order(_createdAt desc)[0...4] {          _id,          "fallbackAlt": coalesce(shootTitle, client, "Project preview"),          "galleryImages": gallery[_type == "galleryImage"][0...4] {            alt,            "assetId": asset->_id,            "url": asset->url,            "width": asset->metadata.dimensions.width,            "height": asset->metadata.dimensions.height,            "blurDataURL": asset->metadata.lqip          }        }    }
 export type WORK_CATEGORIES_QUERY_RESULT = Array<{
   _id: string;
   title: string;
@@ -298,7 +279,7 @@ export type WORK_CATEGORIES_QUERY_RESULT = Array<{
 
 // Source: src/sanity/lib/queries.ts
 // Variable: PROJECT_BY_SLUG_QUERY
-// Query: *[_type == "project" && slug.current == $slug][0] {    _id,    "slug": slug.current,    "category": category->title,    "client": client->name,    shootTitle,    gallery[] {      "mediaType": select(        _type == "galleryImage" => "image",        _type == "galleryVideo" => "video"      ),      "image": select(        _type == "galleryImage" => asset-> {          url,          "width": metadata.dimensions.width,          "height": metadata.dimensions.height,          "blurDataURL": metadata.lqip        }      ),      "video": select(        _type == "galleryVideo" => asset->url      ),      alt    },    behindTheScenes[] {      "mediaType": select(        _type == "btsImage" => "image",        _type == "btsVideo" => "video"      ),      "image": select(        _type == "btsImage" => asset-> {          url,          "width": metadata.dimensions.width,          "height": metadata.dimensions.height,          "blurDataURL": metadata.lqip        }      ),      "video": select(        _type == "btsVideo" => asset->url      ),      alt    }  }
+// Query: *[_type == "project" && slug.current == $slug][0] {    _id,    "slug": slug.current,    "category": category->title,    client,    shootTitle,    gallery[] {      "mediaType": select(        _type == "galleryImage" => "image",        _type == "galleryVideo" => "video"      ),      "image": select(        _type == "galleryImage" => asset-> {          url,          "width": metadata.dimensions.width,          "height": metadata.dimensions.height,          "blurDataURL": metadata.lqip        }      ),      "video": select(        _type == "galleryVideo" => asset->url      ),      alt    },    behindTheScenes[] {      "mediaType": select(        _type == "btsImage" => "image",        _type == "btsVideo" => "video"      ),      "image": select(        _type == "btsImage" => asset-> {          url,          "width": metadata.dimensions.width,          "height": metadata.dimensions.height,          "blurDataURL": metadata.lqip        }      ),      "video": select(        _type == "btsVideo" => asset->url      ),      alt    }  }
 export type PROJECT_BY_SLUG_QUERY_RESULT = {
   _id: string;
   slug: string;
@@ -347,7 +328,7 @@ export type PROJECT_BY_SLUG_QUERY_RESULT = {
 
 // Source: src/sanity/lib/queries.ts
 // Variable: PROJECTS_BY_CATEGORY_QUERY
-// Query: *[_type == "project" && category->slug.current == $category] | order(_createdAt desc) {    _id,    "projectId": slug.current,    "imageUrl": gallery[_type == "galleryImage"][0].asset->url,    "altText": coalesce(      gallery[_type == "galleryImage"][0].alt,      shootTitle,      client->name,      "Project cover"    )  }
+// Query: *[_type == "project" && category->slug.current == $category] | order(_createdAt desc) {    _id,    "projectId": slug.current,    "imageUrl": gallery[_type == "galleryImage"][0].asset->url,    "altText": coalesce(      gallery[_type == "galleryImage"][0].alt,      shootTitle,      client,      "Project cover"    )  }
 export type PROJECTS_BY_CATEGORY_QUERY_RESULT = Array<{
   _id: string;
   projectId: string;
@@ -357,7 +338,7 @@ export type PROJECTS_BY_CATEGORY_QUERY_RESULT = Array<{
 
 // Source: src/sanity/lib/queries.ts
 // Variable: LATEST_PROJECTS_QUERY
-// Query: *[_type == "project"] | order(_createdAt desc)[0...5] {    _id,    "slug": slug.current,    "title": coalesce(shootTitle, client->name),    "category": category->title,    "image": gallery[_type == "galleryImage"][0].asset-> {      url,      "width": metadata.dimensions.width,      "height": metadata.dimensions.height,      "blurDataURL": metadata.lqip    },    "alt": coalesce(      gallery[_type == "galleryImage"][0].alt,      shootTitle,      client->name,      "Project cover"    )  }
+// Query: *[_type == "project"] | order(_createdAt desc)[0...5] {    _id,    "slug": slug.current,    "title": coalesce(shootTitle, client),    "category": category->title,    "image": gallery[_type == "galleryImage"][0].asset-> {      url,      "width": metadata.dimensions.width,      "height": metadata.dimensions.height,      "blurDataURL": metadata.lqip    },    "alt": coalesce(      gallery[_type == "galleryImage"][0].alt,      shootTitle,      client,      "Project cover"    )  }
 export type LATEST_PROJECTS_QUERY_RESULT = Array<{
   _id: string;
   slug: string;
@@ -395,10 +376,10 @@ export type ABOUT_PAGE_QUERY_RESULT = {
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    '\n  *[_type == "workCategory"]\n    | order(order asc, title asc) {\n      _id,\n      title,\n      "slug": slug.current,\n      order,\n      "projects": *[_type == "project" && category._ref == ^._id]\n        | order(_createdAt desc)[0...4] {\n          _id,\n          "fallbackAlt": coalesce(shootTitle, client->name, "Project preview"),\n          "galleryImages": gallery[_type == "galleryImage"][0...4] {\n            alt,\n            "assetId": asset->_id,\n            "url": asset->url,\n            "width": asset->metadata.dimensions.width,\n            "height": asset->metadata.dimensions.height,\n            "blurDataURL": asset->metadata.lqip\n          }\n        }\n    }\n': WORK_CATEGORIES_QUERY_RESULT;
-    '\n  *[_type == "project" && slug.current == $slug][0] {\n    _id,\n    "slug": slug.current,\n    "category": category->title,\n    "client": client->name,\n    shootTitle,\n    gallery[] {\n      "mediaType": select(\n        _type == "galleryImage" => "image",\n        _type == "galleryVideo" => "video"\n      ),\n      "image": select(\n        _type == "galleryImage" => asset-> {\n          url,\n          "width": metadata.dimensions.width,\n          "height": metadata.dimensions.height,\n          "blurDataURL": metadata.lqip\n        }\n      ),\n      "video": select(\n        _type == "galleryVideo" => asset->url\n      ),\n      alt\n    },\n    behindTheScenes[] {\n      "mediaType": select(\n        _type == "btsImage" => "image",\n        _type == "btsVideo" => "video"\n      ),\n      "image": select(\n        _type == "btsImage" => asset-> {\n          url,\n          "width": metadata.dimensions.width,\n          "height": metadata.dimensions.height,\n          "blurDataURL": metadata.lqip\n        }\n      ),\n      "video": select(\n        _type == "btsVideo" => asset->url\n      ),\n      alt\n    }\n  }\n': PROJECT_BY_SLUG_QUERY_RESULT;
-    '\n  *[_type == "project" && category->slug.current == $category] | order(_createdAt desc) {\n    _id,\n    "projectId": slug.current,\n    "imageUrl": gallery[_type == "galleryImage"][0].asset->url,\n    "altText": coalesce(\n      gallery[_type == "galleryImage"][0].alt,\n      shootTitle,\n      client->name,\n      "Project cover"\n    )\n  }\n': PROJECTS_BY_CATEGORY_QUERY_RESULT;
-    '\n  *[_type == "project"] | order(_createdAt desc)[0...5] {\n    _id,\n    "slug": slug.current,\n    "title": coalesce(shootTitle, client->name),\n    "category": category->title,\n    "image": gallery[_type == "galleryImage"][0].asset-> {\n      url,\n      "width": metadata.dimensions.width,\n      "height": metadata.dimensions.height,\n      "blurDataURL": metadata.lqip\n    },\n    "alt": coalesce(\n      gallery[_type == "galleryImage"][0].alt,\n      shootTitle,\n      client->name,\n      "Project cover"\n    )\n  }\n': LATEST_PROJECTS_QUERY_RESULT;
+    '\n  *[_type == "workCategory"]\n    | order(order asc, title asc) {\n      _id,\n      title,\n      "slug": slug.current,\n      order,\n      "projects": *[_type == "project" && category._ref == ^._id]\n        | order(_createdAt desc)[0...4] {\n          _id,\n          "fallbackAlt": coalesce(shootTitle, client, "Project preview"),\n          "galleryImages": gallery[_type == "galleryImage"][0...4] {\n            alt,\n            "assetId": asset->_id,\n            "url": asset->url,\n            "width": asset->metadata.dimensions.width,\n            "height": asset->metadata.dimensions.height,\n            "blurDataURL": asset->metadata.lqip\n          }\n        }\n    }\n': WORK_CATEGORIES_QUERY_RESULT;
+    '\n  *[_type == "project" && slug.current == $slug][0] {\n    _id,\n    "slug": slug.current,\n    "category": category->title,\n    client,\n    shootTitle,\n    gallery[] {\n      "mediaType": select(\n        _type == "galleryImage" => "image",\n        _type == "galleryVideo" => "video"\n      ),\n      "image": select(\n        _type == "galleryImage" => asset-> {\n          url,\n          "width": metadata.dimensions.width,\n          "height": metadata.dimensions.height,\n          "blurDataURL": metadata.lqip\n        }\n      ),\n      "video": select(\n        _type == "galleryVideo" => asset->url\n      ),\n      alt\n    },\n    behindTheScenes[] {\n      "mediaType": select(\n        _type == "btsImage" => "image",\n        _type == "btsVideo" => "video"\n      ),\n      "image": select(\n        _type == "btsImage" => asset-> {\n          url,\n          "width": metadata.dimensions.width,\n          "height": metadata.dimensions.height,\n          "blurDataURL": metadata.lqip\n        }\n      ),\n      "video": select(\n        _type == "btsVideo" => asset->url\n      ),\n      alt\n    }\n  }\n': PROJECT_BY_SLUG_QUERY_RESULT;
+    '\n  *[_type == "project" && category->slug.current == $category] | order(_createdAt desc) {\n    _id,\n    "projectId": slug.current,\n    "imageUrl": gallery[_type == "galleryImage"][0].asset->url,\n    "altText": coalesce(\n      gallery[_type == "galleryImage"][0].alt,\n      shootTitle,\n      client,\n      "Project cover"\n    )\n  }\n': PROJECTS_BY_CATEGORY_QUERY_RESULT;
+    '\n  *[_type == "project"] | order(_createdAt desc)[0...5] {\n    _id,\n    "slug": slug.current,\n    "title": coalesce(shootTitle, client),\n    "category": category->title,\n    "image": gallery[_type == "galleryImage"][0].asset-> {\n      url,\n      "width": metadata.dimensions.width,\n      "height": metadata.dimensions.height,\n      "blurDataURL": metadata.lqip\n    },\n    "alt": coalesce(\n      gallery[_type == "galleryImage"][0].alt,\n      shootTitle,\n      client,\n      "Project cover"\n    )\n  }\n': LATEST_PROJECTS_QUERY_RESULT;
     '\n  *[_type == "aboutPage"][0] {\n    landingIntro,\n    aboutBio,\n    collaborationNote,\n    "aboutImage": aboutImage.asset-> {\n      url,\n      "width": metadata.dimensions.width,\n      "height": metadata.dimensions.height,\n      "blurDataURL": metadata.lqip\n    },\n    aboutImageAlt,\n    instagramUrl,\n    twitterUrl,\n    email\n  }\n': ABOUT_PAGE_QUERY_RESULT;
   }
 }

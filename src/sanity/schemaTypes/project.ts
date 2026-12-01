@@ -1,5 +1,4 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
-import { apiVersion } from "../env";
 
 export const projectType = defineType({
   name: "project",
@@ -9,8 +8,7 @@ export const projectType = defineType({
     defineField({
       name: "client",
       title: "Client / Shot For",
-      type: "reference",
-      to: [{ type: "client" }],
+      type: "string",
       validation: (Rule) => Rule.required(),
     }),
     defineField({
@@ -27,20 +25,11 @@ export const projectType = defineType({
       description:
         "Generated from client name, or client name + shoot title if a shoot title is provided.",
       options: {
-        source: async (doc, context) => {
-          const clientRef = doc.client as { _ref?: string } | undefined;
-          const client = clientRef?._ref
-            ? await context
-                .getClient({ apiVersion })
-                .fetch<{ name?: string } | null>(
-                  '*[_id == $id][0]{name}',
-                  { id: clientRef._ref },
-                )
-            : null;
-          const clientName = client?.name ?? "project";
+        source: (doc) => {
+          const clientName = (doc.client as string | undefined)?.trim();
           const shootTitle = (doc.shootTitle as string | undefined)?.trim();
 
-          return [clientName, shootTitle].filter(Boolean).join(" ");
+          return [clientName, shootTitle].filter(Boolean).join(" ") || "project";
         },
         maxLength: 96,
       },
@@ -151,7 +140,7 @@ export const projectType = defineType({
   ],
   preview: {
     select: {
-      clientName: "client.name",
+      clientName: "client",
       shootTitle: "shootTitle",
       categoryTitle: "category.title",
       gallery: "gallery",

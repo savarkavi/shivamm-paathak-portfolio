@@ -97,7 +97,7 @@ export const WORK_CATEGORIES_QUERY = defineQuery(`
       "projects": *[_type == "project" && category._ref == ^._id]
         | order(_createdAt desc)[0...4] {
           _id,
-          "fallbackAlt": coalesce(shootTitle, client->name, "Project preview"),
+          "fallbackAlt": coalesce(shootTitle, client, "Project preview"),
           "galleryImages": gallery[_type == "galleryImage"][0...4] {
             alt,
             "assetId": asset->_id,
@@ -115,7 +115,7 @@ export const PROJECT_BY_SLUG_QUERY = defineQuery(`
     _id,
     "slug": slug.current,
     "category": category->title,
-    "client": client->name,
+    client,
     shootTitle,
     gallery[] {
       "mediaType": select(
@@ -171,7 +171,7 @@ export const PROJECTS_BY_CATEGORY_QUERY = defineQuery(`
     "altText": coalesce(
       gallery[_type == "galleryImage"][0].alt,
       shootTitle,
-      client->name,
+      client,
       "Project cover"
     )
   }
@@ -195,7 +195,7 @@ export const LATEST_PROJECTS_QUERY = defineQuery(`
   *[_type == "project"] | order(_createdAt desc)[0...5] {
     _id,
     "slug": slug.current,
-    "title": coalesce(shootTitle, client->name),
+    "title": coalesce(shootTitle, client),
     "category": category->title,
     "image": gallery[_type == "galleryImage"][0].asset-> {
       url,
@@ -206,7 +206,7 @@ export const LATEST_PROJECTS_QUERY = defineQuery(`
     "alt": coalesce(
       gallery[_type == "galleryImage"][0].alt,
       shootTitle,
-      client->name,
+      client,
       "Project cover"
     )
   }
