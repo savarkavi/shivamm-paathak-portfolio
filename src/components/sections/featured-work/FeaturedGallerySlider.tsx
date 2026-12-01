@@ -119,7 +119,7 @@ const FeaturedGallerySlider = () => {
   return (
     <div
       ref={containerRef}
-      className="relative h-screen w-screen touch-none overflow-hidden font-mono select-none"
+      className="relative h-screen w-screen touch-none overflow-hidden select-none"
     >
       <div className="pointer-events-none fixed inset-0 z-999 h-screen w-screen">
         {slidesData.map((data, i) => (

@@ -23,6 +23,7 @@ const ArchiveContent = ({
     const layers = gsap.utils.toArray<HTMLElement>(".category-layer");
     if (!layers.length) return;
 
+    const perspective = 1000;
     const spacing = 1300;
     const maxBound = spacing;
     const minBound = -spacing * (categories.length - 1);
@@ -30,6 +31,36 @@ const ArchiveContent = ({
     const focusPoint = -200;
     const rearFadeStart = focusPoint - spacing;
     const minRearOpacity = 0.01;
+
+    const getExitZ = () => {
+      const container = containerRef.current;
+      const width = container?.clientWidth || window.innerWidth;
+      const height = container?.clientHeight || window.innerHeight;
+      const layerScale = window.matchMedia("(min-width: 768px)").matches
+        ? 1
+        : 0.5;
+
+      // Inner edges of the 4 images relative to the layer center:
+      // top/bottom: top-[-450px] h-[300px] => 150px
+      // left/right: left-[-450px] w-[250px] => 200px
+      const innerOffsetY = 150 * layerScale;
+      const innerOffsetX = 200 * layerScale;
+
+      const exitZTopBottom = perspective * (1 - (2 * innerOffsetY) / height);
+      const exitZLeftRight = perspective * (1 - (2 * innerOffsetX) / width);
+
+      return gsap.utils.clamp(
+        100,
+        perspective,
+        Math.max(exitZTopBottom, exitZLeftRight),
+      );
+    };
+
+    let exitZ = getExitZ();
+    const handleResize = () => {
+      exitZ = getExitZ();
+    };
+    window.addEventListener("resize", handleResize);
 
     let targetScroll = 0;
     let currentScroll = 0;
@@ -50,7 +81,7 @@ const ArchiveContent = ({
       currentScroll += (targetScroll - currentScroll) * easeFactor;
 
       let activeCat = categories[0]?.slug ?? "";
-      let minZDist = Infinity;
+      let frontmostVisibleZ = -Infinity;
 
       layers.forEach((layer, i) => {
         const initialZ = -i * spacing;
@@ -86,8 +117,8 @@ const ArchiveContent = ({
 
         gsap.set(layer, { z: wrappedZ, opacity });
 
-        if (Math.abs(wrappedZ - focusPoint) < minZDist) {
-          minZDist = Math.abs(wrappedZ - focusPoint);
+        if (wrappedZ < exitZ && wrappedZ > frontmostVisibleZ) {
+          frontmostVisibleZ = wrappedZ;
           activeCat = categories[i]?.slug ?? "";
         }
       });
@@ -101,6 +132,7 @@ const ArchiveContent = ({
     gsap.ticker.add(smoothScroll);
 
     return () => {
+      window.removeEventListener("resize", handleResize);
       observer.kill();
       gsap.ticker.remove(smoothScroll);
     };
@@ -119,7 +151,7 @@ const ArchiveContent = ({
               key={cat._id}
               className="category-layer absolute flex scale-[0.50] items-center justify-center md:scale-100"
               style={{
-                transform: `translateZ(${-i * 1500}px)`,
+                transform: `translateZ(${-i * 1300}px)`,
               }}
             >
               {catImages[0]?.url && (

@@ -33,18 +33,18 @@ const CategoryIndicator = ({
 
   return (
     <div
-      className={`relative flex h-fit w-full animate-bounce flex-wrap items-center justify-center gap-x-6 gap-y-4 tracking-wider text-white hover:bg-white hover:text-black ${className}`}
+      className={`pointer-events-none relative h-8 w-full tracking-[0.2em] text-white transition-all ${className}`}
     >
-      <div
-        className={`pointer-events-auto relative top-20 flex h-8 min-w-52 items-center justify-center overflow-hidden border border-dashed border-gray-500 py-2 text-xl transition-all lg:top-0`}
-      >
+      <div className="pointer-events-auto relative h-full w-full text-base transition-all">
         {categories.map((cat) => (
           <TransitionLink
             href={`/archive/${cat.slug}`}
             key={cat._id}
-            className={`category-item category-item-${cat.slug} absolute top-0 left-0 flex h-full w-full flex-nowrap items-center justify-center text-center opacity-0 ${activeCategory === cat.slug ? "pointer-events-auto" : "pointer-events-none"}`}
+            className={`category-item category-item-${cat.slug} absolute inset-x-0 top-0 mx-auto flex h-full w-fit items-center justify-center px-2 text-center whitespace-nowrap opacity-0 hover:text-white/70 ${activeCategory === cat.slug ? "pointer-events-auto" : "pointer-events-none"}`}
           >
-            <span className="text-center uppercase">{cat.title}</span>
+            <span className="font-unbounded block text-center uppercase">
+              {cat.title}
+            </span>
           </TransitionLink>
         ))}
       </div>

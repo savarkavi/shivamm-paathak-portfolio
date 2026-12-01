@@ -14,7 +14,6 @@ import {
   FaVolumeUp,
 } from "react-icons/fa";
 import { IoClose } from "react-icons/io5";
-import { bebasNeue } from "@/fonts";
 
 gsap.registerPlugin(useGSAP);
 
@@ -243,7 +242,7 @@ const BtsStories = ({ closeHref, stories }: BtsStoriesProps) => {
 
       <div className="absolute top-6 left-5 z-20 sm:left-8">
         <p
-          className={`${bebasNeue.className} text-glow scale-y-110 text-4xl tracking-normal uppercase sm:text-6xl`}
+          className="text-glow scale-y-110 text-4xl tracking-normal uppercase sm:text-6xl"
         >
           BTS
         </p>

@@ -33,17 +33,18 @@ const Archive = ({ categories }: ArchiveProps) => {
 
   return (
     <div className="relative flex min-h-screen w-full justify-center overflow-hidden bg-black py-8 text-4xl text-white">
-      <CategoryIndicator
-        categories={categories}
-        activeCategory={activeCategory}
-        className="absolute top-0 left-1/2 z-50 -translate-x-1/2 mix-blend-difference md:hidden"
-      />
-
       <ArchiveContent
         categories={categories}
         setActiveCategory={setActiveCategory}
       />
-      <ArchiveFooter categories={categories} activeCategory={activeCategory} />
+      <div className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center">
+        <CategoryIndicator
+          categories={categories}
+          activeCategory={activeCategory}
+          className="pointer-events-auto gap-6 text-xl mix-blend-difference lg:gap-10"
+        />
+      </div>
+      <ArchiveFooter />
     </div>
   );
 };
