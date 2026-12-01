@@ -28,58 +28,27 @@ export const workCategoryType = defineType({
       initialValue: 0,
       validation: (Rule) => Rule.required().integer().min(0),
     }),
-    defineField({
-      name: "isVisible",
-      title: "Visible",
-      type: "boolean",
-      initialValue: true,
-    }),
-    defineField({
-      name: "previewImages",
-      title: "Preview Images",
-      description: "Add 4 images used on the archive category preview.",
-      type: "array",
-      of: [
-        defineField({
-          name: "previewImage",
-          title: "Preview Image",
-          type: "object",
-          fields: [
-            defineField({
-              name: "image",
-              title: "Image",
-              type: "image",
-              options: {
-                hotspot: true,
-              },
-              validation: (Rule) => Rule.required(),
-            }),
-            defineField({
-              name: "alt",
-              title: "Alt Text",
-              type: "string",
-              validation: (Rule) => Rule.required(),
-            }),
-          ],
-          preview: {
-            select: {
-              title: "alt",
-              media: "image",
-            },
-          },
-        }),
+  ],
+  orderings: [
+    {
+      title: "Display Order",
+      name: "orderAsc",
+      by: [
+        { field: "order", direction: "asc" },
+        { field: "title", direction: "asc" },
       ],
-      validation: (Rule) =>
-        Rule.required()
-          .min(4)
-          .max(4)
-          .error("Each work category needs exactly 4 preview images."),
-    }),
+    },
   ],
   preview: {
     select: {
       title: "title",
-      media: "previewImages.0.image",
+      order: "order",
+    },
+    prepare({ title, order }) {
+      return {
+        title: title || "Untitled Category",
+        subtitle: typeof order === "number" ? `Order: ${order}` : undefined,
+      };
     },
   },
 });
