@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
@@ -9,6 +9,34 @@ import TransitionLink from "./TransitionLink";
 import { useHeroScene } from "@/components/sections/hero/HeroSceneContext";
 
 gsap.registerPlugin(useGSAP);
+
+const istTimeFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Kolkata",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+const ISTClock = () => {
+  const [time, setTime] = useState("--:--:--");
+
+  useEffect(() => {
+    const updateTime = () => setTime(istTimeFormatter.format(new Date()));
+
+    updateTime();
+    const intervalId = window.setInterval(updateTime, 1000);
+
+    return () => window.clearInterval(intervalId);
+  }, []);
+
+  return (
+    <span className="inline-flex items-center gap-1.5 text-white/80 tabular-nums">
+      <span>IST</span>
+      <time>{time}</time>
+    </span>
+  );
+};
 
 type AnimatedLabelProps = {
   label: string;
@@ -115,28 +143,34 @@ const Header = () => {
 
   return (
     <div
-      className={`relative z-60 hidden w-full flex-wrap items-center justify-between gap-3 border-dashed border-gray-400 px-4 py-2 leading-4 ${
+      className={`relative z-60 hidden w-full flex-wrap items-center justify-between gap-3 px-4 py-6 leading-4 text-white ${
         isGlyphScene && isHome ? "glyph-mode" : ""
       } uppercase lg:fixed lg:flex lg:px-6`}
     >
-      <div className="-ml-2 flex items-center select-none">
+      <div className="-ml-2 flex items-center gap-8 select-none">
         <p>
           Based in{" "}
           <span className="inline-flex items-center gap-1">
             India <MdLocationPin className="inline" />
           </span>
         </p>
+        <ISTClock />
       </div>
-      <TransitionLink href="/archive" className="text-base">
-        <AnimatedHeaderLabel label="[Work]" />
-      </TransitionLink>
-      <TransitionLink href="/about" className="text-base">
-        <AnimatedHeaderLabel label="[Profile]" />
-      </TransitionLink>
-      <TransitionLink href="#" className="text-base">
+      <div className="flex items-center gap-8">
+        <TransitionLink href="/" className="text-base">
+          <AnimatedHeaderLabel label="Home" />
+        </TransitionLink>
+        <TransitionLink href="/archive" className="text-base">
+          <AnimatedHeaderLabel label="Works" />
+        </TransitionLink>
+        <TransitionLink href="/about" className="text-base">
+          <AnimatedHeaderLabel label="About" />
+        </TransitionLink>
+      </div>
+      {/* <TransitionLink href="#" className="text-base">
         <AnimatedHeaderLabel label="[Store]" />
-      </TransitionLink>
-      {isHome && (
+      </TransitionLink> */}
+      {/* {isHome && (
         <button
           type="button"
           onClick={toggleScene}
@@ -153,7 +187,7 @@ const Header = () => {
             />
           </span>
         </button>
-      )}
+      )} */}
     </div>
   );
 };

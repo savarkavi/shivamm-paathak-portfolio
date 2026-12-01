@@ -1,4 +1,12 @@
 import type { Metadata } from "next";
+import {
+  anton,
+  archivoBlack,
+  bbhHegarty,
+  galada,
+  switzer,
+  unbounded,
+} from "@/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,7 +21,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body
+        className={`${switzer.className} ${switzer.variable} ${anton.className} ${anton.variable} ${archivoBlack.className} ${unbounded.className} ${unbounded.variable} ${bbhHegarty.className} ${bbhHegarty.variable} ${galada.className} ${galada.variable}`}
+      >
+        {children}
+      </body>
     </html>
   );
 }

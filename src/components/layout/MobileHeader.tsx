@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import TransitionLink from "./TransitionLink";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { bebasNeue } from "@/fonts";
 import { useHeroScene } from "@/components/sections/hero/HeroSceneContext";
 
 gsap.registerPlugin(useGSAP);
@@ -248,7 +247,7 @@ const MobileHeader = () => {
               href={item.href}
               ref={setNavItemRef(index)}
               onClick={() => setIsOpen(false)}
-              className={`${bebasNeue.className} group relative text-4xl tracking-[0.15em] uppercase opacity-0`}
+              className={`group relative text-4xl tracking-[0.15em] uppercase opacity-0`}
             >
               <span className="relative inline-block !text-white">
                 {item.label}
