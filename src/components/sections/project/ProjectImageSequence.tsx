@@ -2,39 +2,18 @@
 
 import Image from "next/image";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
-import { getPaletteSync } from "colorthief";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Observer } from "gsap/all";
-import { bebasNeue } from "@/fonts";
-import {
-  FaCamera,
-  FaExternalLinkAlt,
-  FaInfoCircle,
-  FaTimes,
-  FaVolumeMute,
-  FaVolumeUp,
-} from "react-icons/fa";
+import { FaCamera, FaVolumeMute, FaVolumeUp } from "react-icons/fa";
 import Link from "next/link";
+import ProjectThumbnailStrip from "./ProjectThumbnailStrip";
 
 gsap.registerPlugin(useGSAP, Observer);
 
 const expandedClipPath = "inset(0% 0% 0% 0%)";
 const collapsedClipPath = "inset(100% 0% 0% 0%)";
 const formatImageNumber = (index: number) => String(index + 1).padStart(2, "0");
-const fallbackColors = "#18181b, #27272a, #3f3f46";
-
-type ProjectDetailProps = {
-  label: string;
-  value: string;
-};
-
-const ProjectDetail = ({ label, value }: ProjectDetailProps) => (
-  <div>
-    <p>{label}:</p>
-    <p>{value}</p>
-  </div>
-);
 
 export type ProjectMedia = {
   type: "image" | "video";
@@ -44,23 +23,13 @@ export type ProjectMedia = {
   height?: number;
 };
 
-export type ProjectInfo = {
-  category: string;
-  dateCreated: string;
-  shotFor: string;
-  seeOn: string | null;
-  credits: string | null;
-};
-
 type ProjectImageSequenceProps = {
   media: ProjectMedia[];
-  projectInfo?: ProjectInfo;
   btsHref?: string | null;
 };
 
 const ProjectImageSequence = ({
   media,
-  projectInfo,
   btsHref,
 }: ProjectImageSequenceProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -70,9 +39,8 @@ const ProjectImageSequence = ({
   const isAnimatingRef = useRef(false);
   const handleNextRef = useRef<() => void>(() => {});
   const handlePrevRef = useRef<() => void>(() => {});
+  const handleSelectRef = useRef<(index: number) => void>(() => {});
   const [activeIndex, setActiveIndex] = useState(0);
-  const [firstImageColors, setFirstImageColors] = useState(fallbackColors);
-  const [isProjectInfoOpen, setIsProjectInfoOpen] = useState(false);
   const [mutedVideos, setMutedVideos] = useState<Record<string, boolean>>({});
 
   const firstMedia = media[0];
@@ -81,34 +49,12 @@ const ProjectImageSequence = ({
       ? `${firstMedia.width} / ${firstMedia.height}`
       : "1356 / 1800";
 
-  const extractFirstImageGradient = (image: HTMLImageElement) => {
-    try {
-      const palette = getPaletteSync(image, {
-        colorCount: 6,
-        quality: 8,
-        colorSpace: "oklch",
-      });
-
-      if (!palette?.length) return;
-
-      setFirstImageColors(palette.map((color) => color.css("rgb")).join(", "));
-    } catch {
-      setFirstImageColors(fallbackColors);
-    }
-  };
-
   useEffect(() => {
-    videoRefs.current.forEach((video, index) => {
-      if (!video) return;
-
-      if (index === activeIndex) {
-        void video.play().catch(() => {});
-      } else {
-        video.pause();
-        video.currentTime = 0;
-      }
-    });
-  }, [activeIndex]);
+    const firstVideo = videoRefs.current[0];
+    if (firstVideo) {
+      void firstVideo.play().catch(() => {});
+    }
+  }, []);
 
   const toggleVideoMute = (src: string) => {
     setMutedVideos((currentMutedVideos) => ({
@@ -147,57 +93,70 @@ const ProjectImageSequence = ({
 
       if (mediaElements.length === 1) return;
 
-      const goToNextImage = () => {
+      const transitionToIndex = (
+        targetIndex: number,
+        direction: "next" | "prev",
+      ) => {
         if (isAnimatingRef.current) return;
 
         const currentIndex = activeIndexRef.current;
-        const nextIndex = (currentIndex + 1) % mediaElements.length;
-        const nextImage = mediaElements[nextIndex];
+        if (
+          targetIndex === currentIndex ||
+          targetIndex < 0 ||
+          targetIndex >= mediaElements.length
+        ) {
+          return;
+        }
 
-        isAnimatingRef.current = true;
-
-        gsap.set(nextImage, {
-          clipPath: collapsedClipPath,
-          zIndex: 2,
-        });
-
-        const timeline = gsap.timeline({
-          onComplete: () => {
-            gsap.set(mediaElements[currentIndex], {
-              clipPath: expandedClipPath,
-              zIndex: 0,
-            });
-            gsap.set(nextImage, { zIndex: 1 });
-
-            activeIndexRef.current = nextIndex;
-            setActiveIndex(nextIndex);
-            isAnimatingRef.current = false;
-          },
-        });
-
-        timeline.to(
-          nextImage,
-          {
-            clipPath: expandedClipPath,
-            duration: 1,
-            ease: "power3.inOut",
-          },
-          0,
-        );
-      };
-
-      const goToPreviousImage = () => {
-        if (isAnimatingRef.current) return;
-
-        const currentIndex = activeIndexRef.current;
-        const previousIndex =
-          (currentIndex - 1 + mediaElements.length) % mediaElements.length;
         const currentImage = mediaElements[currentIndex];
-        const previousImage = mediaElements[previousIndex];
+        const targetImage = mediaElements[targetIndex];
+        const outgoingVideo = videoRefs.current[currentIndex];
+        const incomingVideo = videoRefs.current[targetIndex];
 
         isAnimatingRef.current = true;
+        activeIndexRef.current = targetIndex;
+        setActiveIndex(targetIndex);
 
-        gsap.set(previousImage, {
+        if (incomingVideo) {
+          void incomingVideo.play().catch(() => {});
+        }
+
+        if (direction === "next") {
+          gsap.set(targetImage, {
+            clipPath: collapsedClipPath,
+            zIndex: 2,
+          });
+
+          const timeline = gsap.timeline({
+            onComplete: () => {
+              gsap.set(currentImage, {
+                clipPath: expandedClipPath,
+                zIndex: 0,
+              });
+              gsap.set(targetImage, { zIndex: 1 });
+
+              if (outgoingVideo) {
+                outgoingVideo.pause();
+                outgoingVideo.currentTime = 0;
+              }
+
+              isAnimatingRef.current = false;
+            },
+          });
+
+          timeline.to(
+            targetImage,
+            {
+              clipPath: expandedClipPath,
+              duration: 1,
+              ease: "power3.inOut",
+            },
+            0,
+          );
+          return;
+        }
+
+        gsap.set(targetImage, {
           clipPath: expandedClipPath,
           zIndex: 1,
         });
@@ -207,8 +166,11 @@ const ProjectImageSequence = ({
           onComplete: () => {
             gsap.set(currentImage, { zIndex: 0 });
 
-            activeIndexRef.current = previousIndex;
-            setActiveIndex(previousIndex);
+            if (outgoingVideo) {
+              outgoingVideo.pause();
+              outgoingVideo.currentTime = 0;
+            }
+
             isAnimatingRef.current = false;
           },
         });
@@ -224,8 +186,27 @@ const ProjectImageSequence = ({
         );
       };
 
+      const goToNextImage = () => {
+        const nextIndex = (activeIndexRef.current + 1) % mediaElements.length;
+        transitionToIndex(nextIndex, "next");
+      };
+
+      const goToPreviousImage = () => {
+        const previousIndex =
+          (activeIndexRef.current - 1 + mediaElements.length) %
+          mediaElements.length;
+        transitionToIndex(previousIndex, "prev");
+      };
+
+      const selectImage = (targetIndex: number) => {
+        const direction =
+          targetIndex > activeIndexRef.current ? "next" : "prev";
+        transitionToIndex(targetIndex, direction);
+      };
+
       handleNextRef.current = goToNextImage;
       handlePrevRef.current = goToPreviousImage;
+      handleSelectRef.current = selectImage;
 
       const observer = Observer.create({
         target: containerRef.current,
@@ -250,9 +231,7 @@ const ProjectImageSequence = ({
       ref={containerRef}
       className="relative h-dvh w-screen touch-none overflow-hidden bg-zinc-950"
     >
-      <div
-        className={`${bebasNeue.className} absolute bottom-4 left-4 z-10 hidden flex-col items-end text-8xl leading-none text-white select-none lg:flex xl:text-8xl`}
-      >
+      <div className="absolute bottom-4 left-4 z-10 hidden flex-col items-end text-8xl leading-none text-white select-none lg:flex xl:text-8xl">
         <p>FL. {formatImageNumber(activeIndex)}</p>
         <p>/ {String(media.length).padStart(2, "0")}</p>
       </div>
@@ -278,11 +257,6 @@ const ProjectImageSequence = ({
                 className="h-auto w-full object-cover object-center lg:h-dvh lg:w-auto"
                 priority={index === 0}
                 sizes="(max-width: 1024px) 100vw, 100vh"
-                onLoad={(event) => {
-                  if (index === 0) {
-                    extractFirstImageGradient(event.currentTarget);
-                  }
-                }}
               />
             ) : (
               <>
@@ -326,8 +300,14 @@ const ProjectImageSequence = ({
         ))}
       </div>
 
-      <div className="absolute right-4 bottom-4 z-10 hidden flex-col items-center gap-3 lg:flex">
-        {btsHref && (
+      <ProjectThumbnailStrip
+        media={media}
+        activeIndex={activeIndex}
+        onSelect={(index) => handleSelectRef.current(index)}
+      />
+
+      {btsHref && (
+        <div className="absolute right-4 bottom-4 z-10 hidden flex-col items-center gap-3 lg:flex">
           <Link
             href={btsHref}
             className="flex items-center gap-3 border border-white/30 bg-black/25 px-8 py-2 text-sm font-semibold tracking-widest text-white uppercase backdrop-blur-md transition-all hover:border-white hover:bg-white hover:text-black active:scale-95"
@@ -335,108 +315,25 @@ const ProjectImageSequence = ({
             <span>BTS</span>
             <FaCamera size={16} />
           </Link>
-        )}
-        <button
-          type="button"
-          className="flex cursor-pointer items-center gap-3 border border-white/30 bg-black/25 px-8 py-2 text-sm font-semibold tracking-widest text-white uppercase backdrop-blur-md transition-all hover:border-white hover:bg-white hover:text-black active:scale-95"
-          onClick={() => setIsProjectInfoOpen(true)}
-        >
-          <span>Info</span>
-          <FaInfoCircle size={16} />
-        </button>
-      </div>
-
-      {btsHref && (
-        <Link
-          href={btsHref}
-          aria-label="Open project behind the scenes"
-          className="absolute right-5 bottom-15 z-10 flex size-8 items-center justify-center text-white transition-opacity hover:opacity-70 lg:hidden"
-        >
-          <FaCamera size={16} />
-        </Link>
+        </div>
       )}
 
       <div className="absolute right-5 bottom-4 left-5 z-10 flex items-center justify-between text-white lg:hidden">
-        <div
-          className={`${bebasNeue.className} flex items-center text-3xl font-bold`}
-        >
+        <div className="flex items-center text-3xl font-bold">
           <p>FL. {formatImageNumber(activeIndex)}</p>
           <p>/ {String(media.length).padStart(2, "0")}</p>
         </div>
 
-        <button
-          type="button"
-          aria-label="Open project info"
-          className="flex size-8 appearance-none items-center justify-center border-0 bg-transparent p-0 text-white transition-opacity hover:opacity-70"
-          onClick={() => setIsProjectInfoOpen(true)}
-        >
-          <FaInfoCircle size={16} />
-        </button>
+        {btsHref && (
+          <Link
+            href={btsHref}
+            aria-label="Open project behind the scenes"
+            className="flex size-8 items-center justify-center text-white transition-opacity hover:opacity-70"
+          >
+            <FaCamera size={16} />
+          </Link>
+        )}
       </div>
-
-      {isProjectInfoOpen && (
-        <div className="absolute inset-0 z-20 flex items-end justify-center bg-black/40 px-5 py-8 backdrop-blur-md lg:items-center">
-          <div className="w-full max-w-md border border-white/25 bg-white/10 p-6 text-sm text-white uppercase shadow-2xl backdrop-blur-xl lg:p-8">
-            <div className="mb-6 flex flex-col gap-4">
-              <div className="flex items-center justify-between tracking-wider">
-                <p className={`${bebasNeue.className} text-4xl`}>
-                  Project info
-                </p>
-                <button
-                  type="button"
-                  aria-label="Close project info"
-                  className="flex size-8 cursor-pointer appearance-none items-center justify-center border-0 bg-transparent p-0 text-white transition-opacity hover:opacity-70"
-                  onClick={() => setIsProjectInfoOpen(false)}
-                >
-                  <FaTimes size={18} />
-                </button>
-              </div>
-              <div
-                aria-hidden="true"
-                className="h-3 w-full border border-white/50"
-                style={{
-                  backgroundImage: `linear-gradient(to right, ${firstImageColors})`,
-                }}
-              />
-            </div>
-            <div className="grid gap-5 text-base font-light">
-              <ProjectDetail
-                label="Project category"
-                value={projectInfo?.category || "Editorial"}
-              />
-              <ProjectDetail
-                label="Date created"
-                value={projectInfo?.dateCreated || "2026"}
-              />
-              <ProjectDetail
-                label="Shot for"
-                value={projectInfo?.shotFor || "Lakme Fashion"}
-              />
-              {(projectInfo?.seeOn || !projectInfo) && (
-                <div>
-                  <p>See on:</p>
-                  <Link
-                    href={projectInfo?.seeOn || "#"}
-                    className="underline"
-                    target="_blank"
-                  >
-                    Instagram <FaExternalLinkAlt className="inline size-3" />
-                  </Link>
-                </div>
-              )}
-              {(projectInfo?.credits || !projectInfo) && (
-                <ProjectDetail
-                  label="Credits"
-                  value={
-                    projectInfo?.credits ||
-                    "Shivamm Paathak / Amita Aggarwal / Anu Ahuja"
-                  }
-                />
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </main>
   );
 };
