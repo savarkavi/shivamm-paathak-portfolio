@@ -1,0 +1,287 @@
+"use client";
+
+import { useRef, useEffect, type RefObject } from "react";
+import WarpText from "./WarpText";
+
+const GRID_SIZE = 10;
+const RIPPLE_RGB = "255, 191, 69"; // #ffbf45
+const RIPPLE_DURATION_MS = 1600;
+const MAX_ACTIVE_RIPPLES = 24;
+const INTERACTIVE_SELECTOR =
+  "a, button, input, textarea, select, [role='button'], [data-no-ripple]";
+
+type GridRipple = {
+  x: number;
+  y: number;
+  startTime: number;
+  maxRadius: number;
+};
+
+// --- Main Hero Component ---
+export const WovenLightHero = () => {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden"
+    >
+      <div
+        aria-hidden="true"
+        className="hero-grid pointer-events-none absolute inset-0 z-0"
+      />
+      <GridRippleCanvas containerRef={containerRef} />
+      <div className="pointer-events-none relative z-10 inline-flex max-w-[86vw] flex-col items-center text-center text-[#FFCA69] select-none">
+        <div className="relative flex w-full items-center justify-center">
+          <h1 className="sr-only">Shivamm Paathak</h1>
+          <p className="sr-only">Studio — Photographer / Filmmaker</p>
+          <div
+            aria-hidden="true"
+            className="font-anton invisible overflow-hidden text-center text-[16rem] leading-[16rem] font-extrabold whitespace-nowrap uppercase"
+          >
+            <span className="block">Shivamm Paathak</span>
+          </div>
+          <div className="pointer-events-auto absolute top-1/2 left-1/2 h-[40rem] w-screen -translate-x-1/2 -translate-y-1/2">
+            <WarpText
+              text={"SHIVAMM PAATHAK"}
+              subtextLeft="STUDIOS*"
+              subtextRight="SINCE 2017"
+              subtextFontFamily="var(--font-anton)"
+              subtextFontSize="3.5rem"
+              subtextFontWeight={800}
+              subtextLetterSpacing="0.06em"
+              subtextGap={0.14}
+              color="#FFCA69"
+              fontFamily="var(--font-anton)"
+              fontSize="16rem"
+              fontWeight={800}
+              letterSpacing="0em"
+              lineHeight="12rem"
+              scaleY={1.1}
+              curve={0.8}
+              refraction={0}
+              warpScale={1.1}
+              pointerStrength={0.7}
+              pointerInfluence={0.5}
+              chromatic={0.3}
+              className="font-anton h-full w-full"
+              style={{ minHeight: 0 }}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// --- Grid Ripple Canvas Component ---
+const GridRippleCanvas = ({
+  containerRef,
+}: {
+  containerRef: RefObject<HTMLDivElement | null>;
+}) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const container = containerRef.current;
+    if (!canvas || !container) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const ripples: GridRipple[] = [];
+    let rafId: number | null = null;
+    let width = 0;
+    let height = 0;
+
+    const resize = () => {
+      const rect = container.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const draw = (now: number) => {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        if (now - ripples[i].startTime >= RIPPLE_DURATION_MS) {
+          ripples.splice(i, 1);
+        }
+      }
+
+      if (ripples.length === 0) {
+        rafId = null;
+        return;
+      }
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      for (const ripple of ripples) {
+        const t = Math.min(1, (now - ripple.startTime) / RIPPLE_DURATION_MS);
+        const eased = 1 - Math.pow(1 - t, 2.6);
+        const radius = eased * ripple.maxRadius;
+
+        const trailWidth = 36 + eased * 84;
+        const leadWidth = 14 + eased * 24;
+        const innerR = Math.max(0, radius - trailWidth);
+        const outerR = radius + leadWidth;
+        const span = outerR - innerR;
+        if (span <= 0) continue;
+
+        const peakAlpha = Math.pow(1 - t, 1.45) * 0.92;
+        if (peakAlpha < 0.004) continue;
+
+        const gradient = ctx.createRadialGradient(
+          ripple.x,
+          ripple.y,
+          innerR,
+          ripple.x,
+          ripple.y,
+          outerR,
+        );
+        const crestStop = Math.min(
+          0.92,
+          Math.max(0.05, (radius - innerR) / span),
+        );
+
+        if (innerR > 0) {
+          gradient.addColorStop(0, `rgba(${RIPPLE_RGB}, 0)`);
+          gradient.addColorStop(
+            crestStop * 0.45,
+            `rgba(${RIPPLE_RGB}, ${(peakAlpha * 0.24).toFixed(4)})`,
+          );
+        } else {
+          const centerFactor = Math.max(0, 1 - radius / trailWidth);
+          gradient.addColorStop(
+            0,
+            `rgba(${RIPPLE_RGB}, ${(peakAlpha * 0.55 * centerFactor).toFixed(4)})`,
+          );
+        }
+
+        gradient.addColorStop(
+          crestStop,
+          `rgba(${RIPPLE_RGB}, ${peakAlpha.toFixed(4)})`,
+        );
+        gradient.addColorStop(
+          Math.min(1, crestStop + (1 - crestStop) * 0.5),
+          `rgba(${RIPPLE_RGB}, ${(peakAlpha * 0.42).toFixed(4)})`,
+        );
+        gradient.addColorStop(1, `rgba(${RIPPLE_RGB}, 0)`);
+
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+
+        const startX = Math.max(
+          0,
+          Math.floor((ripple.x - outerR) / GRID_SIZE) * GRID_SIZE,
+        );
+        const endX = Math.min(
+          width,
+          Math.ceil((ripple.x + outerR) / GRID_SIZE) * GRID_SIZE,
+        );
+
+        for (let x = startX; x <= endX; x += GRID_SIZE) {
+          const dx = x + 0.5 - ripple.x;
+          const chordSq = outerR * outerR - dx * dx;
+          if (chordSq <= 0) continue;
+          const halfChord = Math.sqrt(chordSq);
+          const yTop = Math.max(0, ripple.y - halfChord);
+          const yBottom = Math.min(height, ripple.y + halfChord);
+          if (yBottom > yTop) {
+            ctx.rect(x, yTop, 1, yBottom - yTop);
+          }
+        }
+
+        const startY = Math.max(
+          0,
+          Math.floor((ripple.y - outerR) / GRID_SIZE) * GRID_SIZE,
+        );
+        const endY = Math.min(
+          height,
+          Math.ceil((ripple.y + outerR) / GRID_SIZE) * GRID_SIZE,
+        );
+
+        for (let y = startY; y <= endY; y += GRID_SIZE) {
+          const dy = y + 0.5 - ripple.y;
+          const chordSq = outerR * outerR - dy * dy;
+          if (chordSq <= 0) continue;
+          const halfChord = Math.sqrt(chordSq);
+          const xLeft = Math.max(0, ripple.x - halfChord);
+          const xRight = Math.min(width, ripple.x + halfChord);
+          if (xRight > xLeft) {
+            ctx.rect(xLeft, y, xRight - xLeft, 1);
+          }
+        }
+
+        ctx.fill();
+      }
+
+      ctx.restore();
+      rafId = requestAnimationFrame(draw);
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.button !== 0) return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest(INTERACTIVE_SELECTOR)
+      ) {
+        return;
+      }
+
+      const rect = container.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
+
+      const maxRadius = Math.max(
+        260,
+        Math.min(Math.hypot(rect.width, rect.height) * 0.36, 520),
+      );
+
+      if (ripples.length >= MAX_ACTIVE_RIPPLES) {
+        ripples.shift();
+      }
+
+      ripples.push({
+        x,
+        y,
+        startTime: performance.now(),
+        maxRadius,
+      });
+
+      if (rafId === null) {
+        rafId = requestAnimationFrame(draw);
+      }
+    };
+
+    resize();
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(container);
+    window.addEventListener("resize", resize);
+    window.addEventListener("pointerdown", handlePointerDown);
+
+    return () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [containerRef]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+    />
+  );
+};
