@@ -2,6 +2,8 @@ import Archive from "@/components/sections/archive";
 import { sanityFetch } from "@/sanity/lib/live";
 import {
   WORK_CATEGORIES_QUERY,
+  buildCategoryPreviewImages,
+  type WorkCategory,
 } from "@/sanity/lib/queries";
 import type { Metadata } from "next";
 
@@ -11,13 +13,21 @@ export const metadata: Metadata = {
 };
 
 const Page = async () => {
-  const { data: categories } = await sanityFetch({
+  const { data } = await sanityFetch({
     query: WORK_CATEGORIES_QUERY,
   });
 
+  const categories: WorkCategory[] = (data || []).map((category) => ({
+    _id: category._id,
+    title: category.title,
+    slug: category.slug,
+    order: category.order,
+    previewImages: buildCategoryPreviewImages(category.projects || []),
+  }));
+
   return (
     <div className="min-h-screen bg-black">
-      <Archive categories={categories || []} />
+      <Archive categories={categories} />
     </div>
   );
 };
