@@ -1,6 +1,8 @@
 "use client";
 
-import { useRef, useEffect, type RefObject } from "react";
+import { useRef, useEffect, useState, type RefObject } from "react";
+import { HeroBio } from "./HeroFooter";
+import { useHeroScene } from "./HeroSceneContext";
 import WarpText from "./WarpText";
 
 const GRID_SIZE = 10;
@@ -20,54 +22,66 @@ type GridRipple = {
 // --- Main Hero Component ---
 export const WovenLightHero = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const { isGlyphScene } = useHeroScene();
+  const [isSingleLine, setIsSingleLine] = useState(true);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 640px)");
+    const syncLayout = () => setIsSingleLine(mediaQuery.matches);
+
+    syncLayout();
+    mediaQuery.addEventListener("change", syncLayout);
+    return () => mediaQuery.removeEventListener("change", syncLayout);
+  }, []);
 
   return (
     <div
       ref={containerRef}
-      className="relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden"
+      className="relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden pt-14 pb-36 lg:py-0"
     >
       <div
         aria-hidden="true"
         className="hero-grid pointer-events-none absolute inset-0 z-0"
       />
       <GridRippleCanvas containerRef={containerRef} />
-      <div className="pointer-events-none relative z-10 inline-flex max-w-[86vw] flex-col items-center text-center text-[#FFCA69] select-none">
-        <div className="relative flex w-full items-center justify-center">
-          <h1 className="sr-only">Shivamm Paathak</h1>
-          <p className="sr-only">Studio — Photographer / Filmmaker</p>
-          <div
-            aria-hidden="true"
-            className="font-anton invisible overflow-hidden text-center text-[16rem] leading-[16rem] font-extrabold whitespace-nowrap uppercase"
-          >
-            <span className="block">Shivamm Paathak</span>
-          </div>
-          <div className="pointer-events-auto absolute top-1/2 left-1/2 h-[40rem] w-screen -translate-x-1/2 -translate-y-1/2">
-            <WarpText
-              text={"SHIVAMM PAATHAK"}
-              subtextLeft="STUDIOS*"
-              subtextRight="SINCE 2017"
-              subtextFontFamily="var(--font-anton)"
-              subtextFontSize="3.5rem"
-              subtextFontWeight={800}
-              subtextLetterSpacing="0.06em"
-              subtextGap={0.14}
-              color="#FFCA69"
-              fontFamily="var(--font-anton)"
-              fontSize="16rem"
-              fontWeight={800}
-              letterSpacing="0em"
-              lineHeight="12rem"
-              scaleY={1.1}
-              curve={0.8}
-              refraction={0}
-              warpScale={1.1}
-              pointerStrength={0.7}
-              pointerInfluence={0.5}
-              chromatic={0.3}
-              className="font-anton h-full w-full"
-              style={{ minHeight: 0 }}
-            />
-          </div>
+      <div className="pointer-events-none relative z-10 flex w-full flex-col items-center text-center select-none">
+        <h1 className="sr-only">Shivamm Paathak</h1>
+        <p className="sr-only">Studio — Photographer / Filmmaker</p>
+
+        <div className="pointer-events-auto relative h-[22rem] w-screen text-[#FFCA69] sm:h-[18rem] lg:h-[40rem]">
+          <WarpText
+            text={isSingleLine ? "SHIVAMM PAATHAK" : "SHIVAMM\nPAATHAK"}
+            subtextLeft="STUDIOS*"
+            subtextRight="SINCE 2017"
+            subtextFontFamily="var(--font-anton)"
+            subtextFontSize="3.5rem"
+            subtextFontWeight={800}
+            subtextLetterSpacing="0.06em"
+            subtextGap={0.14}
+            color="#FFCA69"
+            fontFamily="var(--font-anton)"
+            fontSize="16rem"
+            fontWeight={800}
+            letterSpacing="0em"
+            lineHeight={isSingleLine ? "12rem" : "15.5rem"}
+            scaleY={1.1}
+            curve={0.8}
+            refraction={0}
+            warpScale={1.1}
+            pointerStrength={0.7}
+            pointerInfluence={0.5}
+            chromatic={0.3}
+            className="font-anton h-full w-full"
+            style={{ minHeight: 0 }}
+          />
+        </div>
+
+        <div
+          className={`mt-2 max-w-sm px-6 text-center text-white sm:max-w-md lg:hidden ${
+            isGlyphScene ? "glyph-mode" : ""
+          }`}
+        >
+          <HeroBio className="text-center text-[0.8125rem] leading-relaxed tracking-wide sm:text-sm" />
         </div>
       </div>
     </div>

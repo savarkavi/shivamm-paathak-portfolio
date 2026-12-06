@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, type FocusEvent, type PointerEvent } from "react";
 import Image from "next/image";
+import { IoChevronUp } from "react-icons/io5";
 import TransitionLink from "@/components/layout/TransitionLink";
 import type { LatestProject } from "@/sanity/lib/queries";
 
@@ -14,37 +15,116 @@ const CARD_GAP = 10;
 const STACK_OFFSET = 8;
 const STACK_SCALE_STEP = 0.045;
 const STACK_OPACITIES = [1, 0.65, 0.4, 0.22, 0.1];
+const DESKTOP_HOVER_MEDIA_QUERY =
+  "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
 
 const LatestProjects = ({ projects }: LatestProjectsProps) => {
+  const [isDesktopHover, setIsDesktopHover] = useState(false);
+  const [isToggledOpen, setIsToggledOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [isHoverSuppressed, setIsHoverSuppressed] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(DESKTOP_HOVER_MEDIA_QUERY);
+    const syncHoverCapability = () => {
+      const canHover = mediaQuery.matches;
+      setIsDesktopHover(canHover);
+      if (!canHover) {
+        setIsHovered(false);
+        setIsHoverSuppressed(false);
+        setIsFocused(false);
+      }
+    };
+
+    syncHoverCapability();
+    mediaQuery.addEventListener("change", syncHoverCapability);
+    return () => mediaQuery.removeEventListener("change", syncHoverCapability);
+  }, []);
 
   const total = projects.length;
   if (total === 0) return null;
 
-  const isExpanded = isHovered || isFocused;
+  const isExpanded =
+    isToggledOpen ||
+    (isDesktopHover && ((isHovered && !isHoverSuppressed) || isFocused));
   const collapsedHeight = CARD_HEIGHT + (total - 1) * STACK_OFFSET;
   const expandedHeight = total * CARD_HEIGHT + (total - 1) * CARD_GAP;
+
+  const handleCardsPointerEnter = (event: PointerEvent<HTMLDivElement>) => {
+    if (!isDesktopHover || event.pointerType !== "mouse") return;
+    setIsHovered(true);
+  };
+
+  const handleSectionPointerLeave = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType === "touch") return;
+    setIsHovered(false);
+    setIsHoverSuppressed(false);
+  };
+
+  const handleCardsFocus = (event: FocusEvent<HTMLDivElement>) => {
+    if (!isDesktopHover) return;
+    try {
+      if (!event.target.matches(":focus-visible")) return;
+    } catch {
+      return;
+    }
+    setIsFocused(true);
+  };
+
+  const handleSectionBlur = (event: FocusEvent<HTMLElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setIsFocused(false);
+    }
+  };
+
+  const handleToggleExpand = () => {
+    if (isExpanded) {
+      setIsToggledOpen(false);
+      setIsFocused(false);
+      if (isHovered) {
+        setIsHoverSuppressed(true);
+      }
+    } else {
+      setIsToggledOpen(true);
+      setIsHoverSuppressed(false);
+    }
+  };
 
   return (
     <section
       aria-label="Latest projects"
       data-no-ripple
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onFocus={() => setIsFocused(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setIsFocused(false);
-        }
-      }}
+      onPointerLeave={handleSectionPointerLeave}
+      onBlur={handleSectionBlur}
       className="w-full"
     >
-      <p className="mb-2.5 text-right text-[11px] font-medium tracking-[0.22em] uppercase select-none">
-        Latest projects
-      </p>
+      <div className="mb-2.5 flex items-center justify-between gap-3">
+        <p className="text-[11px] font-medium tracking-[0.22em] uppercase select-none">
+          Latest projects
+        </p>
+
+        {total > 1 && (
+          <button
+            type="button"
+            onClick={handleToggleExpand}
+            aria-expanded={isExpanded}
+            className="inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-1 text-[10px] font-medium tracking-[0.18em] text-white/85 uppercase"
+          >
+            <span>{isExpanded ? "Collapse" : "Expand"}</span>
+            <IoChevronUp
+              aria-hidden="true"
+              className={`h-3 w-3 transition-transform duration-300 ${
+                isExpanded ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+        )}
+      </div>
 
       <div
+        onPointerEnter={handleCardsPointerEnter}
+        onFocus={handleCardsFocus}
         className="relative w-full transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{ height: isExpanded ? expandedHeight : collapsedHeight }}
       >

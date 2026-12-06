@@ -64,6 +64,18 @@ const BrushUnderline = ({ children }: { children: string }) => (
   </span>
 );
 
+export const HeroBio = ({ className = "" }: { className?: string }) => (
+  <div className={`intro-text ${className}`.trim()}>
+    <p aria-label={fallbackLandingIntro}>
+      Shivamm Paathak is a <BrushCircle>photographer</BrushCircle> driven by a
+      deep <span className="text-[#ffbf45]">curiosity</span> for people,
+      culture, and the emotions that live between moments. His work sits at the
+      intersection of <BrushUnderline>fashion</BrushUnderline> and Indian{" "}
+      <BrushUnderline>Mythology</BrushUnderline>.
+    </p>
+  </div>
+);
+
 const getInstagramHandle = (url: string) => {
   try {
     const username = new URL(url).pathname.split("/").filter(Boolean)[0];
@@ -84,21 +96,13 @@ const HeroFooter = ({
 
   return (
     <div
-      className={`absolute bottom-0 left-0 z-30 flex w-full flex-col items-center justify-between gap-6 p-6 ${
+      className={`pointer-events-none absolute bottom-0 left-0 z-30 flex w-full flex-col items-center justify-between gap-6 p-6 ${
         isGlyphScene ? "glyph-mode" : ""
       } lg:flex-row lg:items-end`}
     >
-      <div className="flex w-full items-center gap-4 lg:w-fit">
-        <div className="intro-text min-w-0 flex-1 text-[0.6rem] leading-tight tracking-wide lg:max-w-2xs xl:max-w-lg xl:text-lg">
-          <p aria-label={fallbackLandingIntro}>
-            Shivamm Paathak is a <BrushCircle>photographer</BrushCircle> driven
-            by a deep <span className="text-[#ffbf45]">curiosity</span> for
-            people, culture, and the emotions that live between moments. His
-            work sits at the intersection of{" "}
-            <BrushUnderline>fashion</BrushUnderline> and Indian{" "}
-            <BrushUnderline>Mythology</BrushUnderline>.
-          </p>
-          {/* <nav
+      <div className="pointer-events-auto hidden w-full items-center gap-4 lg:flex lg:w-fit">
+        <HeroBio className="min-w-0 flex-1 text-[0.6rem] leading-tight tracking-wide lg:max-w-2xs xl:max-w-lg xl:text-lg" />
+        {/* <nav
             aria-label="Social and contact links"
             className="mt-6 flex gap-8 text-left"
           >
@@ -133,9 +137,8 @@ const HeroFooter = ({
               </a>
             )}
           </nav> */}
-        </div>
       </div>
-      <div className="flex w-full max-w-sm flex-col gap-6">
+      <div className="pointer-events-auto flex w-full max-w-sm flex-col gap-6">
         <LatestProjects projects={latestProjects} />
       </div>
     </div>

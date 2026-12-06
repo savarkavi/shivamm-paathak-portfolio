@@ -2,22 +2,24 @@
 
 import { useState, useRef, useCallback } from "react";
 import { usePathname } from "next/navigation";
-import TransitionLink from "./TransitionLink";
+import { MdLocationPin } from "react-icons/md";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import ISTClock from "./ISTClock";
+import TransitionLink from "./TransitionLink";
 import { useHeroScene } from "@/components/sections/hero/HeroSceneContext";
 
 gsap.registerPlugin(useGSAP);
 
 const NAV_ITEMS = [
+  { label: "Home", href: "/" },
   { label: "Works", href: "/archive" },
-  { label: "Profile", href: "/about" },
-  { label: "Store", href: "#" },
+  { label: "About", href: "/about" },
 ];
 
 const MobileHeader = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const { isGlyphScene, toggleScene } = useHeroScene();
+  const { isGlyphScene } = useHeroScene();
   const pathname = usePathname();
   const isHome = pathname === "/";
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -132,49 +134,50 @@ const MobileHeader = () => {
     { dependencies: [isOpen], scope: containerRef },
   );
 
+  const isNavItemActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
+
   return (
     <div ref={containerRef}>
       {/* Fixed Header Bar */}
-      <div className="fixed top-0 right-0 left-0 z-100 flex items-center justify-between px-4 py-3 lg:hidden">
-        {isHome && (
-          <button
-            type="button"
-            onClick={toggleScene}
-            className={`absolute top-3 left-4 flex cursor-pointer items-center gap-2 text-xs tracking-[0.2em] uppercase ${isGlyphScene ? "glyph-mode" : ""}`}
-            aria-pressed={isGlyphScene}
-            aria-label="Toggle hero glyph effect"
-          >
-            <span>[Glyph]</span>
-            <span className="relative h-4 w-7 rounded-full border border-current transition-colors group-hover:bg-current/10">
-              <span
-                className={`absolute top-1/2 left-0 h-2 w-2 -translate-y-1/2 rounded-full bg-current transition-transform duration-300 ${
-                  isGlyphScene ? "translate-x-4" : "translate-x-1"
-                }`}
-              />
+      <div
+        className={`fixed top-0 right-0 left-0 z-100 flex items-center justify-between gap-3 px-4 py-4 leading-4 text-white uppercase sm:px-6 sm:py-5 lg:hidden ${
+          isGlyphScene && isHome ? "glyph-mode" : ""
+        }`}
+      >
+        <div className="flex flex-col gap-0.5 text-[11px] select-none sm:flex-row sm:items-center sm:gap-6 sm:text-xs">
+          <p>
+            Based in{" "}
+            <span className="inline-flex items-center gap-1">
+              India <MdLocationPin className="inline" />
             </span>
-          </button>
-        )}
-        <div
-          className={`flex w-full items-center justify-end gap-4 ${isGlyphScene && isHome ? "glyph-mode" : ""}`}
-        >
-          {/* Menu Button */}
-          <button
-            onClick={() => setIsOpen(true)}
-            className="group flex items-center gap-2"
-            aria-label="Open menu"
-          >
-            <span className="text-base tracking-[0.2em] uppercase">Menu</span>
-            <span className="flex h-5 w-5 items-center justify-center rounded-full border border-current transition-colors duration-300 group-hover:bg-white">
-              <span className="block h-1 w-1 rounded-full bg-current transition-colors duration-300 group-hover:bg-black" />
-            </span>
-          </button>
+          </p>
+          <ISTClock />
         </div>
+
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="group flex shrink-0 cursor-pointer items-center gap-2"
+          aria-label="Open menu"
+          aria-expanded={isOpen}
+        >
+          <span className="text-sm tracking-[0.2em] uppercase sm:text-base">
+            Menu
+          </span>
+          <span className="flex h-5 w-5 items-center justify-center rounded-full border border-current transition-colors duration-300 group-hover:bg-white">
+            <span className="block h-1 w-1 rounded-full bg-current transition-colors duration-300 group-hover:bg-black" />
+          </span>
+        </button>
       </div>
 
       {/* Overlay Menu */}
       <div
         ref={overlayRef}
-        className="fixed inset-0 z-200 flex flex-col !text-white opacity-0 lg:hidden"
+        aria-hidden={!isOpen}
+        className={`fixed inset-0 z-200 flex flex-col !text-white opacity-0 lg:hidden ${
+          isOpen ? "pointer-events-auto" : "pointer-events-none"
+        }`}
         style={{
           clipPath: "circle(0% at calc(100% - 40px) 28px)",
           background:
@@ -191,12 +194,23 @@ const MobileHeader = () => {
           }}
         />
 
-        {/* Close Button — top right */}
-        <div className="flex items-center justify-end px-4 py-3">
+        {/* Top Bar — location + close button */}
+        <div className="flex items-center justify-between gap-3 px-4 py-4 uppercase sm:px-6 sm:py-5">
+          <div className="flex flex-col gap-0.5 text-[11px] !text-white/80 select-none sm:flex-row sm:items-center sm:gap-6 sm:text-xs">
+            <p>
+              Based in{" "}
+              <span className="inline-flex items-center gap-1">
+                India <MdLocationPin className="inline" />
+              </span>
+            </p>
+            <ISTClock />
+          </div>
+
           <button
             ref={closeRef}
+            type="button"
             onClick={() => setIsOpen(false)}
-            className="group flex items-center gap-2 opacity-0"
+            className="group flex shrink-0 cursor-pointer items-center gap-2 opacity-0"
             aria-label="Close menu"
           >
             <span className="text-xs font-bold tracking-[0.2em] uppercase">
@@ -240,22 +254,38 @@ const MobileHeader = () => {
         />
 
         {/* Nav Items */}
-        <nav className="flex flex-1 flex-col items-center justify-center gap-8">
-          {NAV_ITEMS.map((item, index) => (
-            <TransitionLink
-              key={item.label}
-              href={item.href}
-              ref={setNavItemRef(index)}
-              onClick={() => setIsOpen(false)}
-              className={`group relative text-4xl tracking-[0.15em] uppercase opacity-0`}
-            >
-              <span className="relative inline-block !text-white">
-                {item.label}
-                {/* Underline on hover */}
-                <span className="absolute -bottom-1 left-0 h-px w-0 bg-white/50 transition-all duration-300 group-hover:w-full" />
-              </span>
-            </TransitionLink>
-          ))}
+        <nav
+          aria-label="Mobile navigation"
+          className="flex flex-1 flex-col items-center justify-center gap-8"
+        >
+          {NAV_ITEMS.map((item, index) => {
+            const isActive = isNavItemActive(item.href);
+            return (
+              <TransitionLink
+                key={item.label}
+                href={item.href}
+                ref={setNavItemRef(index)}
+                onClick={() => setIsOpen(false)}
+                className="group relative text-4xl tracking-[0.15em] uppercase opacity-0"
+              >
+                <span
+                  className={`relative inline-block ${
+                    isActive ? "!text-[#ffbf45]" : "!text-white"
+                  }`}
+                >
+                  {item.label}
+                  {/* Underline on hover */}
+                  <span
+                    className={`absolute -bottom-1 left-0 h-px transition-all duration-300 ${
+                      isActive
+                        ? "w-full bg-[#ffbf45]/70"
+                        : "w-0 bg-white/50 group-hover:w-full"
+                    }`}
+                  />
+                </span>
+              </TransitionLink>
+            );
+          })}
         </nav>
 
         {/* Bottom line / tagline */}
