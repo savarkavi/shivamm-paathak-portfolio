@@ -33,6 +33,18 @@ type WorkCategoryQueryProject = {
 
 const MAX_CATEGORY_PREVIEW_IMAGES = 4;
 
+export function formatProjectTitle(
+  client?: string | null,
+  shootTitle?: string | null,
+  fallback = "",
+): string {
+  const formatted = [client?.trim(), shootTitle?.trim()]
+    .filter(Boolean)
+    .join(" ");
+
+  return formatted || fallback;
+}
+
 export function buildCategoryPreviewImages(
   projects: WorkCategoryQueryProject[],
 ): WorkCategoryPreviewImage[] {
@@ -97,7 +109,10 @@ export const WORK_CATEGORIES_QUERY = defineQuery(`
       "projects": *[_type == "project" && category._ref == ^._id]
         | order(_createdAt desc)[0...4] {
           _id,
-          "fallbackAlt": coalesce(shootTitle, client, "Project preview"),
+          "fallbackAlt": select(
+            defined(client) && client != "" && defined(shootTitle) && shootTitle != "" => client + " " + shootTitle,
+            coalesce(client, shootTitle, "Project preview")
+          ),
           "galleryImages": gallery[_type == "galleryImage"][0...4] {
             alt,
             "assetId": asset->_id,
@@ -170,8 +185,10 @@ export const PROJECTS_BY_CATEGORY_QUERY = defineQuery(`
     "imageUrl": gallery[_type == "galleryImage"][0].asset->url,
     "altText": coalesce(
       gallery[_type == "galleryImage"][0].alt,
-      shootTitle,
-      client,
+      select(
+        defined(client) && client != "" && defined(shootTitle) && shootTitle != "" => client + " " + shootTitle,
+        coalesce(client, shootTitle)
+      ),
       "Project cover"
     )
   }
@@ -195,7 +212,10 @@ export const LATEST_PROJECTS_QUERY = defineQuery(`
   *[_type == "project"] | order(_createdAt desc)[0...5] {
     _id,
     "slug": slug.current,
-    "title": coalesce(shootTitle, client),
+    "title": select(
+      defined(client) && client != "" && defined(shootTitle) && shootTitle != "" => client + " " + shootTitle,
+      coalesce(client, shootTitle)
+    ),
     "category": category->title,
     "image": gallery[_type == "galleryImage"][0].asset-> {
       url,
@@ -205,8 +225,10 @@ export const LATEST_PROJECTS_QUERY = defineQuery(`
     },
     "alt": coalesce(
       gallery[_type == "galleryImage"][0].alt,
-      shootTitle,
-      client,
+      select(
+        defined(client) && client != "" && defined(shootTitle) && shootTitle != "" => client + " " + shootTitle,
+        coalesce(client, shootTitle)
+      ),
       "Project cover"
     )
   }

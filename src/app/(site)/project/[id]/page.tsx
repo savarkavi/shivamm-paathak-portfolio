@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { sanityFetch } from "@/sanity/lib/live";
-import { PROJECT_BY_SLUG_QUERY } from "@/sanity/lib/queries";
+import {
+  PROJECT_BY_SLUG_QUERY,
+  formatProjectTitle,
+} from "@/sanity/lib/queries";
 import ProjectImageSequence from "@/components/sections/project/ProjectImageSequence";
 import type { ProjectMedia } from "@/components/sections/project/ProjectImageSequence";
 import type { Metadata } from "next";
@@ -24,10 +27,14 @@ export async function generateMetadata({
     };
   }
 
-  const clientName = project.client || "Client Work";
+  const projectTitle = formatProjectTitle(
+    project.client,
+    project.shootTitle,
+    "Client Work",
+  );
   return {
-    title: `${clientName} | Shivamm Paathak`,
-    description: `Photography project for ${clientName} by Shivamm Paathak.`,
+    title: `${projectTitle} | Shivamm Paathak`,
+    description: `Photography project for ${projectTitle} by Shivamm Paathak.`,
   };
 }
 

@@ -153,9 +153,13 @@ export const projectType = defineType({
           )
         : undefined;
 
+      const title =
+        [clientName?.trim(), shootTitle?.trim()].filter(Boolean).join(" ") ||
+        "Project";
+
       return {
-        title: clientName || "Project",
-        subtitle: shootTitle || categoryTitle,
+        title,
+        subtitle: categoryTitle,
         media: firstGalleryImage,
       };
     },

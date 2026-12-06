@@ -3,7 +3,7 @@ import BtsStories, {
   type BtsStory,
 } from "@/components/sections/bts/BtsStories";
 import { sanityFetch } from "@/sanity/lib/live";
-import { PROJECT_BY_SLUG_QUERY } from "@/sanity/lib/queries";
+import { PROJECT_BY_SLUG_QUERY, formatProjectTitle } from "@/sanity/lib/queries";
 import type { Metadata } from "next";
 
 type ProjectBtsPageProps = {
@@ -25,10 +25,10 @@ export async function generateMetadata({
     };
   }
 
-  const clientName = project.client || "Project";
+  const projectTitle = formatProjectTitle(project.client, project.shootTitle, "Project");
   return {
-    title: `Behind the Scenes - ${clientName} | Shivamm Paathak`,
-    description: `Behind the scenes look at the ${clientName} shoot by Shivamm Paathak.`,
+    title: `Behind the Scenes - ${projectTitle} | Shivamm Paathak`,
+    description: `Behind the scenes look at the ${projectTitle} shoot by Shivamm Paathak.`,
   };
 }
 
