@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Observer } from "gsap/all";
 import { FaCamera, FaVolumeMute, FaVolumeUp } from "react-icons/fa";
+import { LuArrowDown, LuArrowUp, LuMouse } from "react-icons/lu";
 import Link from "next/link";
 import ProjectThumbnailStrip from "./ProjectThumbnailStrip";
 
@@ -21,6 +22,7 @@ export type ProjectMedia = {
   alt: string;
   width?: number;
   height?: number;
+  blurDataURL?: string | null;
 };
 
 type ProjectImageSequenceProps = {
@@ -42,12 +44,13 @@ const ProjectImageSequence = ({
   const handleSelectRef = useRef<(index: number) => void>(() => {});
   const [activeIndex, setActiveIndex] = useState(0);
   const [mutedVideos, setMutedVideos] = useState<Record<string, boolean>>({});
+  const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
 
-  const firstMedia = media[0];
-  const containerAspectRatio =
-    firstMedia?.width && firstMedia?.height
-      ? `${firstMedia.width} / ${firstMedia.height}`
-      : "1356 / 1800";
+  const markImageLoaded = (key: string) => {
+    setLoadedImages((current) =>
+      current[key] ? current : { ...current, [key]: true },
+    );
+  };
 
   useEffect(() => {
     const firstVideo = videoRefs.current[0];
@@ -56,21 +59,39 @@ const ProjectImageSequence = ({
     }
   }, []);
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        handlePrevRef.current?.();
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        handleNextRef.current?.();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
   const toggleVideoMute = (src: string) => {
     setMutedVideos((currentMutedVideos) => ({
       ...currentMutedVideos,
       [src]: !(currentMutedVideos[src] ?? true),
     }));
-  };
-
-  const handleImageClick = (event: MouseEvent<HTMLDivElement>) => {
-    const { top, height } = event.currentTarget.getBoundingClientRect();
-
-    if (event.clientY < top + height / 2) {
-      handlePrevRef.current?.();
-    } else {
-      handleNextRef.current?.();
-    }
   };
 
   useGSAP(
@@ -210,7 +231,7 @@ const ProjectImageSequence = ({
 
       const observer = Observer.create({
         target: containerRef.current,
-        type: "wheel,touch,pointer",
+        type: "wheel,touch",
         preventDefault: true,
         tolerance: 12,
         onUp: () =>
@@ -235,69 +256,110 @@ const ProjectImageSequence = ({
         <p>FL. {formatImageNumber(activeIndex)}</p>
         <p>/ {String(media.length).padStart(2, "0")}</p>
       </div>
-      <div
-        className="absolute top-1/2 left-0 h-auto w-screen -translate-y-1/2 overflow-hidden bg-zinc-950 lg:inset-y-0 lg:top-0 lg:left-1/2 lg:h-dvh lg:w-auto lg:-translate-x-1/2 lg:translate-y-0"
-        style={{ aspectRatio: containerAspectRatio }}
-        onClick={handleImageClick}
-      >
-        {media.map((item, index) => (
-          <div
-            key={index}
-            ref={(el) => {
-              imageRefs.current[index] = el;
-            }}
-            className="absolute inset-0 flex items-center justify-center overflow-hidden bg-zinc-950 will-change-[clip-path]"
-          >
-            {item.type === "image" ? (
-              <Image
-                src={item.src}
-                alt={item.alt}
-                width={item.width || 1356}
-                height={item.height || 1800}
-                className="h-auto w-full object-cover object-center lg:h-dvh lg:w-auto"
-                priority={index === 0}
-                sizes="(max-width: 1024px) 100vw, 100vh"
-              />
-            ) : (
-              <>
-                <video
-                  ref={(element) => {
-                    videoRefs.current[index] = element;
-                  }}
-                  src={item.src}
-                  aria-label={item.alt}
-                  className="h-auto w-full object-cover object-center lg:h-dvh lg:w-auto"
-                  loop
-                  muted={mutedVideos[item.src] ?? true}
-                  playsInline
-                  autoPlay={index === 0}
-                >
-                  {item.alt}
-                </video>
-                <button
-                  type="button"
-                  aria-label={
-                    (mutedVideos[item.src] ?? true)
-                      ? "Unmute video"
-                      : "Mute video"
+      <div className="absolute inset-0 overflow-hidden bg-zinc-950">
+        {media.map((item, index) => {
+          const mediaKey = `${item.src}-${index}`;
+          const aspectRatio =
+            item.width && item.height ? item.width / item.height : null;
+          const isImageLoaded = Boolean(loadedImages[mediaKey]);
+          const showFullImage = !item.blurDataURL || isImageLoaded;
+
+          return (
+            <div
+              key={mediaKey}
+              ref={(el) => {
+                imageRefs.current[index] = el;
+              }}
+              className="absolute inset-0 flex items-center justify-center overflow-hidden bg-zinc-950 will-change-[clip-path]"
+            >
+              {item.type === "image" ? (
+                <div
+                  className="relative overflow-hidden"
+                  style={
+                    aspectRatio
+                      ? {
+                          width: `min(100vw, calc(100dvh * ${aspectRatio}))`,
+                          height: `min(100dvh, calc(100vw / ${aspectRatio}))`,
+                        }
+                      : { width: "100%", height: "100%" }
                   }
-                  className="absolute right-4 bottom-4 z-10 flex size-10 items-center justify-center border border-white/30 bg-black/40 text-white backdrop-blur-md transition-colors hover:bg-black/70"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    toggleVideoMute(item.src);
-                  }}
-                  onPointerDown={(event) => event.stopPropagation()}
                 >
-                  {(mutedVideos[item.src] ?? true) ? (
-                    <FaVolumeMute size={16} />
-                  ) : (
-                    <FaVolumeUp size={16} />
+                  {item.blurDataURL && (
+                    <div
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-0 scale-110 bg-cover bg-center bg-no-repeat blur-xl transition-opacity duration-300 delay-300 ${
+                        isImageLoaded ? "opacity-0" : "opacity-100"
+                      }`}
+                      style={{
+                        backgroundImage: `url("${item.blurDataURL}")`,
+                      }}
+                    />
                   )}
-                </button>
-              </>
-            )}
-          </div>
-        ))}
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    fill
+                    className={`object-contain object-center transition-opacity duration-500 ${
+                      showFullImage ? "opacity-100" : "opacity-0"
+                    }`}
+                    priority={index === 0}
+                    sizes={
+                      aspectRatio && aspectRatio < 1
+                        ? `(max-width: 1024px) 100vw, ${Math.round(aspectRatio * 100)}vh`
+                        : "100vw"
+                    }
+                    draggable={false}
+                    onLoad={() => markImageLoaded(mediaKey)}
+                    onError={() => markImageLoaded(mediaKey)}
+                  />
+                </div>
+              ) : (
+                <>
+                  <video
+                    ref={(element) => {
+                      videoRefs.current[index] = element;
+                    }}
+                    src={item.src}
+                    aria-label={item.alt}
+                    className="h-full w-full object-contain object-center"
+                    loop
+                    muted={mutedVideos[item.src] ?? true}
+                    playsInline
+                    autoPlay={index === 0}
+                  >
+                    {item.alt}
+                  </video>
+                  <button
+                    type="button"
+                    aria-label={
+                      (mutedVideos[item.src] ?? true)
+                        ? "Unmute video"
+                        : "Mute video"
+                    }
+                    className={`absolute right-5 bottom-16 z-10 flex size-10 items-center justify-center border border-white/30 bg-black/40 text-white backdrop-blur-md transition-colors hover:bg-black/70 lg:right-4 ${
+                      btsHref && media.length > 1
+                        ? "lg:bottom-28"
+                        : btsHref || media.length > 1
+                          ? "lg:bottom-16"
+                          : "lg:bottom-4"
+                    }`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      toggleVideoMute(item.src);
+                    }}
+                    onPointerDown={(event) => event.stopPropagation()}
+                  >
+                    {(mutedVideos[item.src] ?? true) ? (
+                      <FaVolumeMute size={16} />
+                    ) : (
+                      <FaVolumeUp size={16} />
+                    )}
+                  </button>
+                </>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       <ProjectThumbnailStrip
@@ -306,15 +368,49 @@ const ProjectImageSequence = ({
         onSelect={(index) => handleSelectRef.current(index)}
       />
 
-      {btsHref && (
-        <div className="absolute right-4 bottom-4 z-10 hidden flex-col items-center gap-3 lg:flex">
-          <Link
-            href={btsHref}
-            className="flex items-center gap-3 border border-white/30 bg-black/25 px-8 py-2 text-sm font-semibold tracking-widest text-white uppercase backdrop-blur-md transition-all hover:border-white hover:bg-white hover:text-black active:scale-95"
-          >
-            <span>BTS</span>
-            <FaCamera size={16} />
-          </Link>
+      {(btsHref || media.length > 1) && (
+        <div className="absolute right-4 bottom-4 z-10 hidden flex-col items-end gap-3 lg:flex">
+          {btsHref && (
+            <Link
+              href={btsHref}
+              className="flex items-center gap-3 border border-white/30 bg-black/25 px-8 py-2 text-sm font-semibold tracking-widest text-white uppercase backdrop-blur-md transition-all hover:border-white hover:bg-white hover:text-black active:scale-95"
+            >
+              <span>BTS</span>
+              <FaCamera size={16} />
+            </Link>
+          )}
+          {media.length > 1 && (
+            <div className="flex items-center gap-2.5 border border-white/20 bg-black/30 px-3 py-1.5 text-[11px] tracking-[0.14em] text-white/75 uppercase backdrop-blur-md select-none">
+              <span className="inline-flex items-center gap-1.5">
+                <LuMouse
+                  size={14}
+                  aria-hidden="true"
+                  className="text-white/85"
+                />
+                <span>Scroll</span>
+              </span>
+              <span className="text-white/35">or</span>
+              <span className="inline-flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-label="Previous image"
+                  onClick={() => handlePrevRef.current?.()}
+                  className="flex size-5 cursor-pointer items-center justify-center border border-white/25 bg-white/10 text-white transition-colors hover:border-white hover:bg-white hover:text-black"
+                >
+                  <LuArrowUp size={11} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next image"
+                  onClick={() => handleNextRef.current?.()}
+                  className="flex size-5 cursor-pointer items-center justify-center border border-white/25 bg-white/10 text-white transition-colors hover:border-white hover:bg-white hover:text-black"
+                >
+                  <LuArrowDown size={11} aria-hidden="true" />
+                </button>
+                <span className="ml-0.5">Arrow keys</span>
+              </span>
+            </div>
+          )}
         </div>
       )}
 

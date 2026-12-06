@@ -115,6 +115,8 @@ const ProjectThumbnailStrip = ({
                     alt={item.alt}
                     fill
                     sizes="64px"
+                    placeholder={item.blurDataURL ? "blur" : "empty"}
+                    blurDataURL={item.blurDataURL ?? undefined}
                     className="object-cover"
                     draggable={false}
                   />

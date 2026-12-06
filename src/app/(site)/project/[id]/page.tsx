@@ -57,8 +57,9 @@ const Page = async ({ params }: ProjectPageProps) => {
           type: "image" as const,
           src: item.image.url,
           alt: item.alt || `Project image ${index + 1}`,
-          width: item.image.width || 1356,
-          height: item.image.height || 1800,
+          width: item.image.width || undefined,
+          height: item.image.height || undefined,
+          blurDataURL: item.image.blurDataURL ?? undefined,
         },
       ];
     }
