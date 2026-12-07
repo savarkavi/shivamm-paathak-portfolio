@@ -15,8 +15,8 @@ const BrushCircle = ({ children }: { children: string }) => (
     {children}
     <svg
       aria-hidden="true"
-      className="pointer-events-none absolute -top-[0.45em] -left-[0.1em] h-[2em] w-[calc(100%+0.6em)]"
-      viewBox="0 0 130 44"
+      className="pointer-events-none absolute -top-[0.45em] -left-[0.1em] h-[2em] w-[calc(100%+0.6em)] overflow-visible"
+      viewBox="0 0 120 34"
       preserveAspectRatio="none"
     >
       <path

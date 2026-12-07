@@ -100,7 +100,7 @@ const LatestProjects = ({ projects }: LatestProjectsProps) => {
       className="w-full"
     >
       <div className="mb-2.5 flex items-center justify-between gap-3">
-        <p className="text-[11px] font-medium tracking-[0.22em] uppercase select-none">
+        <p className="text-[10px] font-medium tracking-[0.22em] uppercase select-none">
           Latest projects
         </p>
 

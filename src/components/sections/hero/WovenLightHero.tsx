@@ -48,10 +48,10 @@ export const WovenLightHero = () => {
         <h1 className="sr-only">Shivamm Paathak</h1>
         <p className="sr-only">Studio — Photographer / Filmmaker</p>
 
-        <div className="pointer-events-auto relative h-[22rem] w-screen text-[#FFCA69] sm:h-[18rem] lg:h-[40rem]">
+        <div className="pointer-events-auto relative h-[clamp(15rem,76vw,24rem)] w-screen text-[#FFCA69] sm:h-[24vw] lg:h-[40rem]">
           <WarpText
             text={isSingleLine ? "SHIVAMM PAATHAK" : "SHIVAMM\nPAATHAK"}
-            subtextLeft="STUDIOS*"
+            subtextLeft="STUDIO"
             subtextRight="SINCE 2017"
             subtextFontFamily="var(--font-anton)"
             subtextFontSize="3.5rem"
@@ -65,7 +65,8 @@ export const WovenLightHero = () => {
             letterSpacing="0em"
             lineHeight={isSingleLine ? "12rem" : "15.5rem"}
             scaleY={1.1}
-            curve={0.8}
+            curve={isSingleLine ? 0.8 : 0.35}
+            warpStrength={isSingleLine ? 0.08 : 0.05}
             refraction={0}
             warpScale={1.1}
             pointerStrength={0.7}
@@ -77,7 +78,7 @@ export const WovenLightHero = () => {
         </div>
 
         <div
-          className={`mt-2 max-w-sm px-6 text-center text-white sm:max-w-md lg:hidden ${
+          className={`relative z-10 -mt-2 max-w-sm px-6 text-center text-white sm:max-w-md lg:hidden ${
             isGlyphScene ? "glyph-mode" : ""
           }`}
         >
