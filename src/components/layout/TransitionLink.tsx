@@ -11,6 +11,15 @@ interface TransitionLinkProps {
   onClick?: () => void;
 }
 
+const isHomeHref = (href: string) => {
+  if (href === "/") return true;
+  try {
+    return new URL(href, window.location.href).pathname === "/";
+  } catch {
+    return false;
+  }
+};
+
 const TransitionLink = forwardRef<HTMLAnchorElement, TransitionLinkProps>(
   ({ href, children, className, onClick }, ref) => {
     const router = useRouter();
@@ -25,6 +34,12 @@ const TransitionLink = forwardRef<HTMLAnchorElement, TransitionLinkProps>(
 
         // Skip transition if already on the same page
         if (pathname === href) return;
+
+        // Skip transition when navigating to the home page
+        if (isHomeHref(href)) {
+          router.push(href);
+          return;
+        }
 
         const wrapper = document.getElementById("page-transition");
         const white = document.getElementById("transition-white");

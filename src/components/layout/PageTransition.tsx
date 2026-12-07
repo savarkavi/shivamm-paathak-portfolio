@@ -11,6 +11,7 @@ const PageTransition = () => {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const whiteRef = useRef<HTMLDivElement>(null);
   const blackRef = useRef<HTMLDivElement>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
   const pathname = usePathname();
 
   useGSAP(
@@ -20,6 +21,10 @@ const PageTransition = () => {
       const wrapper = wrapperRef.current;
 
       if (!white || !black || !wrapper) return;
+
+      tlRef.current?.kill();
+      tlRef.current = null;
+      gsap.killTweensOf([wrapper, white, black]);
 
       // Skip transition on home page
       if (pathname === "/") {
@@ -43,6 +48,7 @@ const PageTransition = () => {
           gsap.set(wrapper, { pointerEvents: "none" });
         },
       });
+      tlRef.current = tl;
 
       tl.to(black, {
         clipPath: "inset(0% 0% 100% 0%)",
