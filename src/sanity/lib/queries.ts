@@ -174,6 +174,7 @@ export const PROJECT_BY_SLUG_QUERY = defineQuery(`
 export type CategoryProject = {
   _id: string;
   projectId: string;
+  title: string | null;
   imageUrl: string | null;
   altText: string;
 };
@@ -182,6 +183,10 @@ export const PROJECTS_BY_CATEGORY_QUERY = defineQuery(`
   *[_type == "project" && category->slug.current == $category] | order(_createdAt desc) {
     _id,
     "projectId": slug.current,
+    "title": select(
+      defined(client) && client != "" && defined(shootTitle) && shootTitle != "" => client + " " + shootTitle,
+      coalesce(client, shootTitle)
+    ),
     "imageUrl": gallery[_type == "galleryImage"][0].asset->url,
     "altText": coalesce(
       gallery[_type == "galleryImage"][0].alt,

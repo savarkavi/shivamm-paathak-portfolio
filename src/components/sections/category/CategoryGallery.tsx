@@ -25,24 +25,131 @@ const normalizeStripPhotos = (photos: GalleryPhoto[]) => {
   );
 };
 
+type CategoryProjectCardProps = {
+  photo: GalleryPhoto;
+  priority: boolean;
+};
+
+const CategoryProjectCard = ({ photo, priority }: CategoryProjectCardProps) => {
+  const cardRef = useRef<HTMLAnchorElement>(null);
+  const titleRef = useRef<HTMLSpanElement>(null);
+  const projectTitle = photo.title?.trim() || photo.altText;
+  const words = projectTitle ? projectTitle.split(/\s+/).filter(Boolean) : [];
+
+  useGSAP(
+    () => {
+      const card = cardRef.current;
+      const title = titleRef.current;
+      if (!card || !title) return;
+
+      const chars = card.querySelectorAll<HTMLElement>("[data-char]");
+      if (!chars.length) return;
+
+      gsap.set(chars, { y: 0, yPercent: 100 });
+      gsap.set(title, { opacity: 1 });
+
+      const animateIn = () => {
+        gsap.killTweensOf(chars);
+        gsap.to(chars, {
+          yPercent: 0,
+          duration: 0.45,
+          stagger: 0.03,
+          ease: "power2.out",
+        });
+      };
+
+      const animateOut = () => {
+        gsap.killTweensOf(chars);
+        gsap.to(chars, {
+          yPercent: 100,
+          duration: 0.45,
+          stagger: 0.03,
+          ease: "power2.out",
+        });
+      };
+
+      card.addEventListener("mouseenter", animateIn);
+      card.addEventListener("mouseleave", animateOut);
+
+      return () => {
+        card.removeEventListener("mouseenter", animateIn);
+        card.removeEventListener("mouseleave", animateOut);
+        gsap.killTweensOf(chars);
+      };
+    },
+    { scope: cardRef, dependencies: [projectTitle] },
+  );
+
+  return (
+    <TransitionLink
+      ref={cardRef}
+      href={`/project/${photo.projectId}`}
+      className="group relative h-80 w-60 overflow-hidden bg-black hover:cursor-grab md:hover:cursor-pointer lg:h-100 lg:w-80 xl:h-160 xl:w-140"
+    >
+      {photo.imageUrl ? (
+        <Image
+          src={photo.imageUrl}
+          alt={photo.altText}
+          fill
+          className="object-cover opacity-80 grayscale-100 group-hover:grayscale-0"
+          priority={priority}
+        />
+      ) : (
+        <div className="h-full w-full bg-zinc-800" />
+      )}
+      {projectTitle && (
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-4 text-center">
+          <span
+            ref={titleRef}
+            className="inline-flex flex-wrap items-center justify-center gap-x-[0.35em] gap-y-1 text-xs leading-tight font-medium tracking-[0.18em] text-white uppercase opacity-0 select-none [text-shadow:0_2px_10px_rgba(0,0,0,0.85)] md:text-base"
+            aria-label={projectTitle}
+          >
+            {words.map((word, wordIndex) => (
+              <span
+                key={`${word}-${wordIndex}`}
+                className="inline-flex whitespace-nowrap"
+                aria-hidden="true"
+              >
+                {Array.from(word).map((char, charIndex) => (
+                  <span
+                    key={`${wordIndex}-${char}-${charIndex}`}
+                    className="relative inline-block overflow-hidden align-top"
+                  >
+                    <span data-char className="block">
+                      {char}
+                    </span>
+                  </span>
+                ))}
+              </span>
+            ))}
+          </span>
+        </div>
+      )}
+    </TransitionLink>
+  );
+};
+
 type CategoryGalleryProps = {
   projects: CategoryProject[];
 };
 
 const CategoryGallery = ({ projects }: CategoryGalleryProps) => {
   const horizontalRepeats = 3;
-  
-  const displayPhotos = projects.length >= TEST_IMAGE_COUNT 
-    ? projects 
-    : Array.from(
-        { length: TEST_IMAGE_COUNT },
-        (_, index) => projects[index % projects.length]
-      );
+
+  const displayPhotos =
+    projects.length >= TEST_IMAGE_COUNT
+      ? projects
+      : Array.from(
+          { length: TEST_IMAGE_COUNT },
+          (_, index) => projects[index % projects.length],
+        );
 
   const columns = Math.min(MAX_COLUMNS, Math.max(1, displayPhotos.length));
   const columnPhotos = Array.from({ length: columns }, (_, colIndex) =>
     normalizeStripPhotos(
-      displayPhotos.filter((_, photoIndex) => photoIndex % columns === colIndex),
+      displayPhotos.filter(
+        (_, photoIndex) => photoIndex % columns === colIndex,
+      ),
     ),
   );
 
@@ -54,23 +161,11 @@ const CategoryGallery = ({ projects }: CategoryGalleryProps) => {
   const renderColumnImages = (photos: GalleryPhoto[], setKey: string) => (
     <div className="flex flex-col gap-2">
       {photos.map((photo, photoIndex) => (
-        <TransitionLink
+        <CategoryProjectCard
           key={`${setKey}-${photo._id}-${photoIndex}`}
-          href={`/project/${photo.projectId}`}
-          className="relative h-80 w-60 overflow-hidden bg-black hover:cursor-grab md:hover:cursor-pointer lg:h-100 lg:w-80 xl:h-160 xl:w-140"
-        >
-          {photo.imageUrl ? (
-            <Image
-              src={photo.imageUrl}
-              alt={photo.altText}
-              fill
-              className="object-cover opacity-80 grayscale-100 hover:grayscale-0"
-              priority={setKey === "repeat-0-col-0-set-1" && photoIndex < 2}
-            />
-          ) : (
-            <div className="h-full w-full bg-zinc-800" />
-          )}
-        </TransitionLink>
+          photo={photo}
+          priority={setKey === "repeat-0-col-0-set-1" && photoIndex < 2}
+        />
       ))}
     </div>
   );
@@ -92,6 +187,7 @@ const CategoryGallery = ({ projects }: CategoryGalleryProps) => {
 
       gsap.set(track, {
         x: wrapX(centeredX - stripSetWidth),
+        force3D: true,
       });
 
       const stripTweens = strips.map((strip) => {
@@ -100,12 +196,13 @@ const CategoryGallery = ({ projects }: CategoryGalleryProps) => {
 
         return gsap.fromTo(
           strip,
-          { y: isGoingUp ? "0%" : "-50%" },
+          { yPercent: isGoingUp ? 0 : -50, force3D: true },
           {
-            y: isGoingUp ? "-50%" : "0%",
+            yPercent: isGoingUp ? -50 : 0,
             duration: 120,
             ease: "none",
             repeat: -1,
+            force3D: true,
           },
         );
       });
@@ -124,6 +221,7 @@ const CategoryGallery = ({ projects }: CategoryGalleryProps) => {
 
         gsap.set(track, {
           x: wrappedX,
+          force3D: true,
         });
 
         if (dragYChange !== 0) {
@@ -141,7 +239,7 @@ const CategoryGallery = ({ projects }: CategoryGalleryProps) => {
         const currentX = gsap.getProperty(track, "x") as number;
         const nextX = wrapX(currentX - hoverDirection * deltaTime * 0.9);
 
-        gsap.set(track, { x: nextX });
+        gsap.set(track, { x: nextX, force3D: true });
       };
 
       const handlePointerMove = (e: PointerEvent) => {
@@ -287,7 +385,7 @@ const CategoryGallery = ({ projects }: CategoryGalleryProps) => {
       <div ref={dragProxy} className="hidden" />
       <div
         ref={galleryTrack}
-        className="absolute top-0 left-0 z-0 flex h-max w-max touch-pan-y p-2"
+        className="absolute top-0 left-0 z-0 flex h-max w-max touch-pan-y p-2 will-change-transform"
       >
         {Array.from({ length: horizontalRepeats }).map((_, repeatIndex) => (
           <div
@@ -299,7 +397,7 @@ const CategoryGallery = ({ projects }: CategoryGalleryProps) => {
               <div
                 key={`${repeatIndex}-${colIndex}`}
                 data-strip-index={colIndex}
-                className="col-strip flex flex-col gap-2"
+                className="col-strip flex flex-col gap-2 will-change-transform"
               >
                 {renderColumnImages(
                   photos,
