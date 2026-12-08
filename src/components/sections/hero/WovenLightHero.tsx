@@ -59,14 +59,15 @@ export const WovenLightHero = () => {
             subtextFontWeight={800}
             subtextLetterSpacing="0.06em"
             subtextGap={0.14}
+            subtextMarquee={!isSingleLine}
             color="#FFCA69"
             fontFamily="var(--font-anton)"
             fontSize="16rem"
             fontWeight={800}
             letterSpacing={isSingleLine ? "0em" : "0.03em"}
-            lineHeight={isSingleLine ? "12rem" : "15.5rem"}
+            lineHeight={isSingleLine ? "12rem" : "16rem"}
             scaleY={1.1}
-            curve={isSingleLine ? 0.8 : 0.55}
+            curve={isSingleLine ? 0.8 : 0.65}
             warpStrength={isSingleLine ? 0.08 : 0.05}
             refraction={0}
             warpScale={1.1}
@@ -79,9 +80,7 @@ export const WovenLightHero = () => {
         </div>
 
         <div
-          className={`relative z-10 -mt-1 max-w-sm px-6 text-center text-white sm:max-w-md lg:hidden ${
-            isGlyphScene ? "glyph-mode" : ""
-          }`}
+          className={`relative z-10 -mt-2 max-w-sm px-6 text-center text-white sm:max-w-md lg:hidden`}
         >
           <HeroBio className="text-center text-[0.8125rem] leading-relaxed tracking-wide sm:text-sm" />
         </div>

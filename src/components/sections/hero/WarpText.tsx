@@ -42,6 +42,8 @@ export interface Props {
   subtextFontWeight?: string | number;
   subtextLetterSpacing?: string | number;
   subtextGap?: number;
+  subtextMarquee?: boolean;
+  subtextMarqueeSpeed?: number;
   className?: string;
   style?: CSSProperties;
 }
@@ -64,6 +66,8 @@ interface RuntimeProps {
   subtextFontWeight: string | number;
   subtextLetterSpacing: string | number;
   subtextGap: number;
+  subtextMarquee: boolean;
+  subtextMarqueeSpeed: number;
   warpStrength: number;
   warpScale: number;
   speed: number;
@@ -93,6 +97,10 @@ interface BuildTextCanvasArgs {
 
 interface TextRaster {
   canvas: HTMLCanvasElement;
+  subtextCanvas: HTMLCanvasElement | null;
+  subtextScaleX: number;
+  subtextBandCenterY: number;
+  subtextBandSpanY: number;
   ink: string;
 }
 
@@ -119,6 +127,7 @@ const fragment = `#version 300 es
 precision highp float;
 
 uniform sampler2D uTextTexture;
+uniform sampler2D uSubtextTexture;
 uniform vec2 uResolution;
 uniform vec2 uPointer;
 uniform float uPointerActive;
@@ -137,6 +146,10 @@ uniform float uIntro;
 uniform float uReveal;
 uniform float uBackdrop;
 uniform float uCurve;
+uniform float uSubtextMarquee;
+uniform float uSubtextOffset;
+uniform float uSubtextScaleX;
+uniform vec2 uSubtextBand;
 uniform vec4 uClicks[4];
 
 in vec2 vUv;
@@ -172,8 +185,18 @@ float fbm(vec2 p) {
   return value;
 }
 
-vec4 sampleText(vec2 uv) {
-  float shade = 1.0;
+struct CylinderSample {
+  bool hit;
+  vec2 uv;
+  float shade;
+};
+
+CylinderSample projectCylinder(vec2 uv) {
+  CylinderSample res;
+  res.hit = true;
+  res.uv = uv;
+  res.shade = 1.0;
+
   if (uCurve > 0.0001) {
     vec2 p = (uv - 0.5) * 2.0;
     float k = uCurve;
@@ -181,7 +204,8 @@ vec4 sampleText(vec2 uv) {
     float px2 = p.x * p.x;
     float disc = D * (D - k * px2 * (2.0 + k * D));
     if (disc <= 0.0) {
-      return vec4(0.0);
+      res.hit = false;
+      return res;
     }
     float u = (k * px2) / (D - k * px2 + sqrt(disc));
     float t = 1.0 + u;
@@ -189,14 +213,73 @@ vec4 sampleText(vec2 uv) {
     float cosTheta = clamp(1.0 - k * D * u, 0.0, 1.0);
     float theta = atan(k * X, cosTheta);
     float arcX = theta / k;
-    uv = vec2(arcX * 0.5 + 0.5, (t * p.y) * 0.5 + 0.5);
-    shade = pow(max(cosTheta, 0.001), 1.8);
+    res.uv = vec2(arcX * 0.5 + 0.5, (t * p.y) * 0.5 + 0.5);
+    res.shade = pow(max(cosTheta, 0.001), 1.8);
   }
-  if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+  return res;
+}
+
+vec4 sampleSubtextMarquee(vec2 cylUv, float shade) {
+  if (uSubtextMarquee < 0.5 || uSubtextBand.y <= 0.0001) {
     return vec4(0.0);
   }
-  vec4 tex = texture(uTextTexture, uv);
-  return vec4(tex.rgb * shade, tex.a);
+  if (cylUv.x < 0.0 || cylUv.x > 1.0) {
+    return vec4(0.0);
+  }
+
+  float subV = (cylUv.y - uSubtextBand.x) / uSubtextBand.y + 0.5;
+  if (subV < 0.0 || subV > 1.0) {
+    return vec4(0.0);
+  }
+
+  float edgeDist = min(cylUv.x, 1.0 - cylUv.x);
+  float blurFactor = smoothstep(0.24, 0.02, edgeDist);
+  float blurAmt = blurFactor * blurFactor;
+
+  float baseU = cylUv.x * uSubtextScaleX + uSubtextOffset;
+  vec4 tex;
+
+  if (blurAmt > 0.002) {
+    float rx = blurAmt * 0.032 * uSubtextScaleX;
+    float ry = blurAmt * 0.14;
+
+    vec4 acc = texture(uSubtextTexture, vec2(baseU, subV)) * 0.227027;
+    acc += texture(uSubtextTexture, vec2(baseU - rx, subV)) * 0.121622;
+    acc += texture(uSubtextTexture, vec2(baseU + rx, subV)) * 0.121622;
+    acc += texture(uSubtextTexture, vec2(baseU, clamp(subV - ry, 0.0, 1.0))) * 0.097297;
+    acc += texture(uSubtextTexture, vec2(baseU, clamp(subV + ry, 0.0, 1.0))) * 0.097297;
+    acc += texture(uSubtextTexture, vec2(baseU - rx * 0.75, clamp(subV - ry * 0.75, 0.0, 1.0))) * 0.083784;
+    acc += texture(uSubtextTexture, vec2(baseU + rx * 0.75, clamp(subV - ry * 0.75, 0.0, 1.0))) * 0.083784;
+    acc += texture(uSubtextTexture, vec2(baseU - rx * 0.75, clamp(subV + ry * 0.75, 0.0, 1.0))) * 0.083784;
+    acc += texture(uSubtextTexture, vec2(baseU + rx * 0.75, clamp(subV + ry * 0.75, 0.0, 1.0))) * 0.083784;
+    tex = acc;
+  } else {
+    tex = texture(uSubtextTexture, vec2(baseU, subV));
+  }
+
+  float colorFade = pow(smoothstep(0.015, 0.24, edgeDist), 1.85);
+  float alphaFade = smoothstep(0.0, 0.15, edgeDist);
+
+  return vec4(tex.rgb * shade * colorFade, tex.a * alphaFade);
+}
+
+vec4 sampleText(vec2 uv) {
+  CylinderSample cyl = projectCylinder(uv);
+  if (!cyl.hit) {
+    return vec4(0.0);
+  }
+  vec2 cylUv = cyl.uv;
+  if (cylUv.x < 0.0 || cylUv.x > 1.0 || cylUv.y < 0.0 || cylUv.y > 1.0) {
+    return vec4(0.0);
+  }
+  vec4 mainTex = texture(uTextTexture, cylUv);
+  vec4 mainCol = vec4(mainTex.rgb * cyl.shade, mainTex.a);
+
+  if (uSubtextMarquee > 0.5) {
+    vec4 subCol = sampleSubtextMarquee(cylUv, cyl.shade);
+    return subCol + mainCol * (1.0 - subCol.a);
+  }
+  return mainCol;
 }
 
 void main() {
@@ -275,7 +358,24 @@ void main() {
   float a = max(max(cover.r, cover.g), cover.b);
   vec3 color = ink + (a - cover) * uBackdrop;
   color = min(color + (lens + shockLight * 0.5) * cover.g * 0.055, vec3(a));
-  fragColor = vec4(color, a) * uReveal;
+
+  vec4 outColor = vec4(color, a);
+  if (uSubtextMarquee > 0.5 && uSubtextBand.y > 0.0001) {
+    CylinderSample edgeCyl = projectCylinder(rest + bend);
+    if (edgeCyl.hit && edgeCyl.uv.x >= -0.06 && edgeCyl.uv.x <= 1.06) {
+      float subV = (edgeCyl.uv.y - uSubtextBand.x) / uSubtextBand.y + 0.5;
+      float vy = abs(subV - 0.5) * 2.0;
+      float vertMask = 1.0 - smoothstep(0.35, 1.05, vy);
+      float leftMask = exp(-pow((edgeCyl.uv.x - 0.03) / 0.11, 2.0));
+      float rightMask = exp(-pow((edgeCyl.uv.x - 0.97) / 0.11, 2.0));
+      float edgeMask = clamp(leftMask + rightMask, 0.0, 1.0) * vertMask;
+      float edgeShadow = edgeMask * 0.72;
+      outColor.rgb *= (1.0 - edgeMask * 0.45);
+      outColor.a = outColor.a + edgeShadow * (1.0 - outColor.a);
+    }
+  }
+
+  fragColor = outColor * uReveal;
 }
 `;
 
@@ -346,7 +446,16 @@ const buildTextCanvas = ({
   canvas.height = Math.max(1, Math.floor(height * dpr));
 
   const ctx = canvas.getContext("2d");
-  if (!ctx) return { canvas, ink: props.color };
+  if (!ctx) {
+    return {
+      canvas,
+      subtextCanvas: null,
+      subtextScaleX: 1,
+      subtextBandCenterY: 0,
+      subtextBandSpanY: 0,
+      ink: props.color,
+    };
+  }
 
   const probe = document.createElement("span");
   probe.textContent = props.text;
@@ -452,6 +561,11 @@ const buildTextCanvas = ({
     ctx.restore();
   }
 
+  let subtextCanvas: HTMLCanvasElement | null = null;
+  let subtextScaleX = 1;
+  let subtextBandCenterY = 0;
+  let subtextBandSpanY = 0;
+
   if (props.subtextLeft || props.subtextRight) {
     const subProbe = document.createElement("span");
     subProbe.textContent = props.subtextLeft || props.subtextRight;
@@ -478,24 +592,26 @@ const buildTextCanvas = ({
         : parseFloat(subComputed.letterSpacing) || 0) * fit;
     subProbe.remove();
 
-    const applySubFont = () => {
-      ctx.font = `${subFontWeight} ${subFontSizePx}px ${subFontFamily}`;
+    const applySubFont = (targetCtx: CanvasRenderingContext2D = ctx) => {
+      targetCtx.font = `${subFontWeight} ${subFontSizePx}px ${subFontFamily}`;
     };
     applySubFont();
 
-    const leftWidth = props.subtextLeft
-      ? measureLine(ctx, props.subtextLeft, subLetterSpacing)
-      : 0;
-    const rightWidth = props.subtextRight
-      ? measureLine(ctx, props.subtextRight, subLetterSpacing)
-      : 0;
-    const combinedWidth = leftWidth + rightWidth;
-    const subMaxWidth = renderedWidest * 0.88;
-    if (combinedWidth > subMaxWidth && combinedWidth > 0) {
-      const subFit = subMaxWidth / combinedWidth;
-      subFontSizePx *= subFit;
-      subLetterSpacing *= subFit;
-      applySubFont();
+    if (!props.subtextMarquee) {
+      const leftWidth = props.subtextLeft
+        ? measureLine(ctx, props.subtextLeft, subLetterSpacing)
+        : 0;
+      const rightWidth = props.subtextRight
+        ? measureLine(ctx, props.subtextRight, subLetterSpacing)
+        : 0;
+      const combinedWidth = leftWidth + rightWidth;
+      const subMaxWidth = renderedWidest * 0.88;
+      if (combinedWidth > subMaxWidth && combinedWidth > 0) {
+        const subFit = subMaxWidth / combinedWidth;
+        subFontSizePx *= subFit;
+        subLetterSpacing *= subFit;
+        applySubFont();
+      }
     }
 
     const subMetrics = ctx.measureText(
@@ -513,25 +629,89 @@ const buildTextCanvas = ({
       props.subtextPosition === "top"
         ? mainTopY - fontSizePx * props.subtextGap - subDescent
         : mainBottomY + fontSizePx * props.subtextGap + subAscent;
-    const leftEdge = width / 2 - renderedWidest / 2;
-    const rightEdge = width / 2 + renderedWidest / 2;
 
-    if (props.subtextLeft) {
-      drawLine(ctx, props.subtextLeft, leftEdge, subY, subLetterSpacing, "left");
-    }
-    if (props.subtextRight) {
-      drawLine(
-        ctx,
-        props.subtextRight,
-        rightEdge,
-        subY,
-        subLetterSpacing,
-        "right",
+    if (props.subtextMarquee) {
+      const items = [props.subtextLeft, props.subtextRight].filter(Boolean);
+      const itemWidths = items.map((item) =>
+        measureLine(ctx, item, subLetterSpacing),
       );
+      const itemGap = Math.max(subFontSizePx * 2.8, 44);
+      const cycleWidth = Math.max(
+        itemWidths.reduce((sum, w) => sum + w + itemGap, 0),
+        1,
+      );
+      const padY = Math.min(
+        Math.max(subFontSizePx * 0.65, 8),
+        Math.max(fontSizePx * props.subtextGap * 0.85, 6),
+      );
+      const glyphHeight = subAscent + subDescent;
+      const stripHeight = Math.max(1, glyphHeight + padY * 2);
+      const glyphCenterY = subY + (subDescent - subAscent) / 2;
+
+      const stripCanvas = document.createElement("canvas");
+      stripCanvas.width = Math.max(1, Math.round(cycleWidth * dpr));
+      stripCanvas.height = Math.max(1, Math.round(stripHeight * dpr));
+      const stripCtx = stripCanvas.getContext("2d");
+
+      if (stripCtx) {
+        const actualCycleWidth = stripCanvas.width / dpr;
+        const actualStripHeight = stripCanvas.height / dpr;
+        stripCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        stripCtx.clearRect(0, 0, actualCycleWidth, actualStripHeight);
+        stripCtx.textAlign = "left";
+        stripCtx.textBaseline = "middle";
+        stripCtx.fillStyle = ink;
+        stripCtx.imageSmoothingEnabled = true;
+        stripCtx.imageSmoothingQuality = "high";
+        applySubFont(stripCtx);
+
+        const drawY = actualStripHeight / 2 - (subDescent - subAscent) / 2;
+        let cursor = itemGap * 0.5;
+        items.forEach((item, index) => {
+          drawLine(stripCtx, item, cursor, drawY, subLetterSpacing, "left");
+          cursor += itemWidths[index] + itemGap;
+        });
+
+        subtextCanvas = stripCanvas;
+        subtextScaleX = width / actualCycleWidth;
+        subtextBandCenterY = 1 - glyphCenterY / height;
+        subtextBandSpanY = actualStripHeight / height;
+      }
+    } else {
+      const leftEdge = width / 2 - renderedWidest / 2;
+      const rightEdge = width / 2 + renderedWidest / 2;
+
+      if (props.subtextLeft) {
+        drawLine(
+          ctx,
+          props.subtextLeft,
+          leftEdge,
+          subY,
+          subLetterSpacing,
+          "left",
+        );
+      }
+      if (props.subtextRight) {
+        drawLine(
+          ctx,
+          props.subtextRight,
+          rightEdge,
+          subY,
+          subLetterSpacing,
+          "right",
+        );
+      }
     }
   }
 
-  return { canvas, ink };
+  return {
+    canvas,
+    subtextCanvas,
+    subtextScaleX,
+    subtextBandCenterY,
+    subtextBandSpanY,
+    ink,
+  };
 };
 
 const syncUniforms = (program: Program, props: RuntimeProps): void => {
@@ -578,6 +758,8 @@ const WarpText = ({
   subtextFontWeight = 800,
   subtextLetterSpacing = "0.06em",
   subtextGap = 0.14,
+  subtextMarquee = false,
+  subtextMarqueeSpeed = 0.14,
   className = "",
   style,
 }: Props) => {
@@ -600,6 +782,8 @@ const WarpText = ({
     subtextFontWeight,
     subtextLetterSpacing,
     subtextGap,
+    subtextMarquee,
+    subtextMarqueeSpeed,
     warpStrength,
     warpScale,
     speed,
@@ -635,6 +819,8 @@ const WarpText = ({
       subtextFontWeight,
       subtextLetterSpacing,
       subtextGap,
+      subtextMarquee,
+      subtextMarqueeSpeed,
       warpStrength,
       warpScale,
       speed,
@@ -669,6 +855,8 @@ const WarpText = ({
     subtextFontWeight,
     subtextLetterSpacing,
     subtextGap,
+    subtextMarquee,
+    subtextMarqueeSpeed,
     warpStrength,
     warpScale,
     speed,
@@ -702,6 +890,7 @@ const WarpText = ({
     subtextFontWeight,
     subtextLetterSpacing,
     subtextGap,
+    subtextMarquee,
   ]);
 
   useEffect(() => {
@@ -725,6 +914,8 @@ const WarpText = ({
     let lastFrame = 0;
     let frame = 0;
     let lastInk = "";
+    let subtextScaleX = 1;
+    let hasSubtextMarquee = false;
 
     const pointer = {
       x: 0.5,
@@ -772,6 +963,20 @@ const WarpText = ({
       wrapT: gl.CLAMP_TO_EDGE,
     });
 
+    const emptySubtextCanvas = document.createElement("canvas");
+    emptySubtextCanvas.width = 1;
+    emptySubtextCanvas.height = 1;
+
+    const subtextTexture = new Texture(gl, {
+      image: emptySubtextCanvas,
+      generateMipmaps: false,
+      premultiplyAlpha: true,
+      minFilter: gl.LINEAR,
+      magFilter: gl.LINEAR,
+      wrapS: gl.REPEAT,
+      wrapT: gl.CLAMP_TO_EDGE,
+    });
+
     const geometry = new Triangle(gl);
     const program = new Program(gl, {
       vertex,
@@ -781,6 +986,7 @@ const WarpText = ({
       depthWrite: false,
       uniforms: {
         uTextTexture: { value: texture },
+        uSubtextTexture: { value: subtextTexture },
         uResolution: { value: new Float32Array([1, 1]) },
         uPointer: { value: new Float32Array([0.5, 0.5]) },
         uPointerActive: { value: 0 },
@@ -799,6 +1005,10 @@ const WarpText = ({
         uReveal: { value: 0 },
         uBackdrop: { value: 0 },
         uCurve: { value: propsRef.current.curve },
+        uSubtextMarquee: { value: 0 },
+        uSubtextOffset: { value: 0 },
+        uSubtextScaleX: { value: 1 },
+        uSubtextBand: { value: new Float32Array([0, 0]) },
         uClicks: { value: clicks },
       },
     });
@@ -834,6 +1044,21 @@ const WarpText = ({
       });
       texture.image = raster.canvas;
       texture.needsUpdate = true;
+      if (raster.subtextCanvas) {
+        subtextTexture.image = raster.subtextCanvas;
+        subtextTexture.needsUpdate = true;
+        subtextScaleX = raster.subtextScaleX;
+        hasSubtextMarquee = true;
+        program.uniforms.uSubtextScaleX.value = raster.subtextScaleX;
+        program.uniforms.uSubtextBand.value[0] = raster.subtextBandCenterY;
+        program.uniforms.uSubtextBand.value[1] = raster.subtextBandSpanY;
+        program.uniforms.uSubtextMarquee.value = 1;
+      } else {
+        hasSubtextMarquee = false;
+        program.uniforms.uSubtextMarquee.value = 0;
+        program.uniforms.uSubtextBand.value[0] = 0;
+        program.uniforms.uSubtextBand.value[1] = 0;
+      }
       program.uniforms.uBackdrop.value = getLuminance(raster.ink) < 0.5 ? 1 : 0;
       textReady = true;
       renderOnce();
@@ -944,6 +1169,17 @@ const WarpText = ({
         ? pointer.active * 0.35
         : pointer.active;
       program.uniforms.uTime.value = reduceMotion ? 0 : elapsed;
+      if (
+        hasSubtextMarquee &&
+        propsRef.current.subtextMarquee &&
+        !reduceMotion
+      ) {
+        const rawOffset =
+          elapsed * propsRef.current.subtextMarqueeSpeed * subtextScaleX;
+        program.uniforms.uSubtextOffset.value = ((rawOffset % 1) + 1) % 1;
+      } else {
+        program.uniforms.uSubtextOffset.value = 0;
+      }
       program.uniforms.uIntro.value = settle * settle * settle;
       program.uniforms.uReveal.value = textReady
         ? smooth(Math.min(1, introProgress / 0.45))
@@ -997,6 +1233,7 @@ const WarpText = ({
       if (!contextLost) {
         try {
           if (texture?.texture) gl.deleteTexture(texture.texture);
+          if (subtextTexture?.texture) gl.deleteTexture(subtextTexture.texture);
           geometry?.remove?.();
           program?.remove?.();
           gl.getExtension("WEBGL_lose_context")?.loseContext();
