@@ -4,7 +4,7 @@ type CategoryFooterProps = {
 
 const CategoryFooter = ({ categoryName }: CategoryFooterProps) => {
   return (
-    <div className="fixed bottom-0 left-0 z-10 flex w-full flex-col items-center justify-between gap-2 px-4 py-2 text-base leading-4 text-white uppercase before:absolute before:inset-0 before:-z-10 before:mask-[linear-gradient(to_top,black_90%,transparent)] before:backdrop-blur-lg md:text-lg lg:flex-row lg:px-12">
+    <div className="pointer-events-none fixed bottom-0 left-0 z-10 flex w-full flex-col items-center justify-between gap-2 px-4 py-2 text-base leading-4 text-white uppercase select-none before:absolute before:inset-0 before:-z-10 before:mask-[linear-gradient(to_top,black_90%,transparent)] before:backdrop-blur-lg md:text-lg lg:flex-row lg:px-12">
       <div className="max-w-lg text-center text-sm md:text-xl lg:text-left">
         <p className="font-light uppercase select-none md:hidden">
           Drag / scroll to interact with the gallery. Tap an image to open the

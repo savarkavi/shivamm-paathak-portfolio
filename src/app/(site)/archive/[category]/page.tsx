@@ -33,7 +33,7 @@ const Page = async ({ params }: CategoryPageProps) => {
   });
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="h-dvh overflow-hidden bg-black">
       <div
         className="fixed top-0 left-0 z-99 h-screen w-screen"
         style={{

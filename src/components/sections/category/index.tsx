@@ -9,7 +9,10 @@ type CategoryProps = {
 
 const Category = ({ categoryName, projects }: CategoryProps) => {
   return (
-    <div className="relative h-screen w-full overflow-hidden">
+    <div
+      data-lenis-prevent
+      className="relative h-dvh w-full overscroll-none overflow-hidden"
+    >
       {projects.length > 0 ? (
         <CategoryGallery projects={projects} />
       ) : (
