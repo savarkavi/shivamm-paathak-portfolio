@@ -124,7 +124,7 @@ const Header = () => {
         <p>
           Based in{" "}
           <span className="inline-flex items-center gap-1">
-            India <MdLocationPin className="inline" />
+            Delhi <MdLocationPin className="inline" />
           </span>
         </p>
         <ISTClock />
