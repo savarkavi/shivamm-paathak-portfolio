@@ -54,7 +54,7 @@ export const WovenLightHero = () => {
             subtextLeft="STUDIO — EST. 2015"
             subtextRight="INDEPENDENT — INDIA"
             subtextFontFamily="var(--font-anton)"
-            subtextFontSize="3rem"
+            subtextFontSize={isSingleLine ? "3rem" : "2.8rem"}
             subtextFontWeight={800}
             subtextLetterSpacing="0.06em"
             subtextGap={0.14}
@@ -62,7 +62,7 @@ export const WovenLightHero = () => {
             fontFamily="var(--font-anton)"
             fontSize="16rem"
             fontWeight={800}
-            letterSpacing="0em"
+            letterSpacing={isSingleLine ? "0em" : "0.04em"}
             lineHeight={isSingleLine ? "12rem" : "15.5rem"}
             scaleY={1.1}
             curve={isSingleLine ? 0.8 : 0.45}
