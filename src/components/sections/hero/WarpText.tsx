@@ -36,6 +36,7 @@ export interface Props {
   curve?: number;
   subtextLeft?: string;
   subtextRight?: string;
+  subtextPosition?: "top" | "bottom";
   subtextFontSize?: string | number;
   subtextFontFamily?: string;
   subtextFontWeight?: string | number;
@@ -57,6 +58,7 @@ interface RuntimeProps {
   curve: number;
   subtextLeft: string;
   subtextRight: string;
+  subtextPosition: "top" | "bottom";
   subtextFontSize: string | number;
   subtextFontFamily: string;
   subtextFontWeight: string | number;
@@ -418,6 +420,15 @@ const buildTextCanvas = ({
     ...lines.map((line) => measureLine(ctx, line, letterSpacing)),
     1,
   );
+  const firstLine = lines[0] || "M";
+  const firstMetrics = ctx.measureText(firstLine);
+  const mainAscent =
+    firstMetrics.actualBoundingBoxAscent > 0
+      ? firstMetrics.actualBoundingBoxAscent
+      : fontSizePx * 0.38;
+  const mainTopY =
+    height / 2 + (startY - mainAscent - height / 2) * scaleY;
+
   const lastLine = lines[lines.length - 1] || "M";
   const lastMetrics = ctx.measureText(lastLine);
   const mainDescent =
@@ -494,7 +505,14 @@ const buildTextCanvas = ({
       subMetrics.actualBoundingBoxAscent > 0
         ? subMetrics.actualBoundingBoxAscent
         : subFontSizePx * 0.38;
-    const subY = mainBottomY + fontSizePx * props.subtextGap + subAscent;
+    const subDescent =
+      subMetrics.actualBoundingBoxDescent > 0
+        ? subMetrics.actualBoundingBoxDescent
+        : subFontSizePx * 0.38;
+    const subY =
+      props.subtextPosition === "top"
+        ? mainTopY - fontSizePx * props.subtextGap - subDescent
+        : mainBottomY + fontSizePx * props.subtextGap + subAscent;
     const leftEdge = width / 2 - renderedWidest / 2;
     const rightEdge = width / 2 + renderedWidest / 2;
 
@@ -554,6 +572,7 @@ const WarpText = ({
   curve = 0,
   subtextLeft = "",
   subtextRight = "",
+  subtextPosition = "bottom",
   subtextFontSize = "2.5rem",
   subtextFontFamily = "",
   subtextFontWeight = 800,
@@ -575,6 +594,7 @@ const WarpText = ({
     curve,
     subtextLeft,
     subtextRight,
+    subtextPosition,
     subtextFontSize,
     subtextFontFamily,
     subtextFontWeight,
@@ -609,6 +629,7 @@ const WarpText = ({
       curve,
       subtextLeft,
       subtextRight,
+      subtextPosition,
       subtextFontSize,
       subtextFontFamily,
       subtextFontWeight,
@@ -642,6 +663,7 @@ const WarpText = ({
     curve,
     subtextLeft,
     subtextRight,
+    subtextPosition,
     subtextFontSize,
     subtextFontFamily,
     subtextFontWeight,
@@ -674,6 +696,7 @@ const WarpText = ({
     scaleY,
     subtextLeft,
     subtextRight,
+    subtextPosition,
     subtextFontSize,
     subtextFontFamily,
     subtextFontWeight,

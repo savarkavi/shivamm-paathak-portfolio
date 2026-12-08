@@ -53,6 +53,7 @@ export const WovenLightHero = () => {
             text={isSingleLine ? "SHIVAMM PAATHAK" : "SHIVAMM\nPAATHAK"}
             subtextLeft="STUDIO — EST. 2015"
             subtextRight="INDEPENDENT — INDIA"
+            subtextPosition={isSingleLine ? "bottom" : "top"}
             subtextFontFamily="var(--font-anton)"
             subtextFontSize={isSingleLine ? "3rem" : "2.8rem"}
             subtextFontWeight={800}
@@ -62,10 +63,10 @@ export const WovenLightHero = () => {
             fontFamily="var(--font-anton)"
             fontSize="16rem"
             fontWeight={800}
-            letterSpacing={isSingleLine ? "0em" : "0.04em"}
+            letterSpacing={isSingleLine ? "0em" : "0.03em"}
             lineHeight={isSingleLine ? "12rem" : "15.5rem"}
             scaleY={1.1}
-            curve={isSingleLine ? 0.8 : 0.45}
+            curve={isSingleLine ? 0.8 : 0.55}
             warpStrength={isSingleLine ? 0.08 : 0.05}
             refraction={0}
             warpScale={1.1}
