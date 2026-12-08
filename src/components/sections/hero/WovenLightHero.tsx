@@ -48,13 +48,13 @@ export const WovenLightHero = () => {
         <h1 className="sr-only">Shivamm Paathak</h1>
         <p className="sr-only">Studio — Photographer / Filmmaker</p>
 
-        <div className="pointer-events-auto relative h-[clamp(15rem,76vw,24rem)] w-screen text-[#FFCA69] sm:h-[24vw] lg:h-[40rem]">
+        <div className="pointer-events-auto relative h-[clamp(15rem,76vw,24rem)] w-screen text-[#FFCA69] sm:h-[24vw] lg:h-160">
           <WarpText
             text={isSingleLine ? "SHIVAMM PAATHAK" : "SHIVAMM\nPAATHAK"}
-            subtextLeft="STUDIO"
-            subtextRight="SINCE 2017"
+            subtextLeft="STUDIO — EST. 2015"
+            subtextRight="INDEPENDENT — INDIA"
             subtextFontFamily="var(--font-anton)"
-            subtextFontSize="3.5rem"
+            subtextFontSize="3rem"
             subtextFontWeight={800}
             subtextLetterSpacing="0.06em"
             subtextGap={0.14}
@@ -65,7 +65,7 @@ export const WovenLightHero = () => {
             letterSpacing="0em"
             lineHeight={isSingleLine ? "12rem" : "15.5rem"}
             scaleY={1.1}
-            curve={isSingleLine ? 0.8 : 0.35}
+            curve={isSingleLine ? 0.8 : 0.45}
             warpStrength={isSingleLine ? 0.08 : 0.05}
             refraction={0}
             warpScale={1.1}
@@ -78,7 +78,7 @@ export const WovenLightHero = () => {
         </div>
 
         <div
-          className={`relative z-10 -mt-2 max-w-sm px-6 text-center text-white sm:max-w-md lg:hidden ${
+          className={`relative z-10 -mt-1 max-w-sm px-6 text-center text-white sm:max-w-md lg:hidden ${
             isGlyphScene ? "glyph-mode" : ""
           }`}
         >

@@ -8,6 +8,7 @@ import type { LatestProject } from "@/sanity/lib/queries";
 
 interface LatestProjectsProps {
   projects: LatestProject[];
+  onExpandedChange?: (expanded: boolean) => void;
 }
 
 const CARD_HEIGHT = 80;
@@ -18,7 +19,10 @@ const STACK_OPACITIES = [1, 0.65, 0.4, 0.22, 0.1];
 const DESKTOP_HOVER_MEDIA_QUERY =
   "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
 
-const LatestProjects = ({ projects }: LatestProjectsProps) => {
+const LatestProjects = ({
+  projects,
+  onExpandedChange,
+}: LatestProjectsProps) => {
   const [isDesktopHover, setIsDesktopHover] = useState(false);
   const [isToggledOpen, setIsToggledOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -43,11 +47,22 @@ const LatestProjects = ({ projects }: LatestProjectsProps) => {
   }, []);
 
   const total = projects.length;
-  if (total === 0) return null;
-
   const isExpanded =
-    isToggledOpen ||
-    (isDesktopHover && ((isHovered && !isHoverSuppressed) || isFocused));
+    total > 0 &&
+    (isToggledOpen ||
+      (isDesktopHover && ((isHovered && !isHoverSuppressed) || isFocused)));
+
+  useEffect(() => {
+    onExpandedChange?.(isExpanded);
+  }, [isExpanded, onExpandedChange]);
+
+  useEffect(() => {
+    return () => {
+      onExpandedChange?.(false);
+    };
+  }, [onExpandedChange]);
+
+  if (total === 0) return null;
   const collapsedHeight = CARD_HEIGHT + (total - 1) * STACK_OFFSET;
   const expandedHeight = total * CARD_HEIGHT + (total - 1) * CARD_GAP;
 

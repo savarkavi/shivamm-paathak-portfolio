@@ -17,6 +17,7 @@ type HeroProps = {
 const Hero = ({ aboutInfo, latestProjects }: HeroProps) => {
   const [isSceneLoaded, setIsSceneLoaded] = useState(false);
   const [isIntroComplete, setIsIntroComplete] = useState(false);
+  const [isProjectsExpanded, setIsProjectsExpanded] = useState(false);
   const { isGlyphScene, scenePath } = useHeroScene();
   const isLandingReady = isIntroComplete && isSceneLoaded;
 
@@ -26,19 +27,26 @@ const Hero = ({ aboutInfo, latestProjects }: HeroProps) => {
         isLoaded={isLandingReady}
         onIntroComplete={() => setIsIntroComplete(true)}
       />
-      <WovenLightHero />
-      <UnicornScene
-        key={scenePath}
-        jsonFilePath={scenePath}
-        scale={1}
-        dpi={0.8}
-        sdkUrl={UNICORN_STUDIO_SDK_URL}
-        onLoad={() => setIsSceneLoaded(true)}
-      />
+      <div
+        className={`relative h-full w-full transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isProjectsExpanded ? "opacity-20 lg:opacity-100" : "opacity-100"
+        }`}
+      >
+        <WovenLightHero />
+        <UnicornScene
+          key={scenePath}
+          jsonFilePath={scenePath}
+          scale={1}
+          dpi={0.8}
+          sdkUrl={UNICORN_STUDIO_SDK_URL}
+          onLoad={() => setIsSceneLoaded(true)}
+        />
+      </div>
       <HeroFooter
         isGlyphScene={isGlyphScene}
         aboutInfo={aboutInfo}
         latestProjects={latestProjects}
+        onProjectsExpandedChange={setIsProjectsExpanded}
       />
     </div>
   );
