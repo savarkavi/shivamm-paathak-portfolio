@@ -55,6 +55,11 @@ export const aboutPageType = defineType({
       type: "url",
     }),
     defineField({
+      name: "linkedinUrl",
+      title: "LinkedIn URL",
+      type: "url",
+    }),
+    defineField({
       name: "email",
       title: "Gmail",
       type: "email",

@@ -7,7 +7,7 @@ type AboutSectionProps = {
 
 const AboutSection = ({ aboutInfo }: AboutSectionProps) => {
   return (
-    <section className="min-h-screen">
+    <section className="min-h-dvh w-full bg-black">
       <About aboutInfo={aboutInfo} />
     </section>
   );

@@ -252,6 +252,7 @@ export type AboutPageContent = {
   aboutImageAlt: string;
   instagramUrl?: string | null;
   twitterUrl?: string | null;
+  linkedinUrl?: string | null;
   email?: string | null;
 };
 
@@ -269,6 +270,7 @@ export const ABOUT_PAGE_QUERY = defineQuery(`
     aboutImageAlt,
     instagramUrl,
     twitterUrl,
+    linkedinUrl,
     email
   }
 `);

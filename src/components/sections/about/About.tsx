@@ -1,9 +1,6 @@
-import { UNICORN_STUDIO_SDK_URL } from "@/lib/unicorn";
 import type { AboutPageContent } from "@/sanity/lib/queries";
 import Image from "next/image";
-import { FaInstagram } from "react-icons/fa";
-import { FaXTwitter } from "react-icons/fa6";
-import UnicornScene from "unicornstudio-react/next";
+import HalftoneWordmarkFooter from "./HalftoneText";
 
 type AboutProps = {
   aboutInfo?: AboutPageContent | null;
@@ -22,82 +19,109 @@ const fallbackAboutInfo: AboutPageContent = {
   aboutImageAlt: "Shivamm Paathak portrait",
   instagramUrl: "https://instagram.com",
   twitterUrl: "https://twitter.com",
+  linkedinUrl: "https://linkedin.com",
   email: "shivammpaathakstudios@gmail.com",
 };
 
 const About = ({ aboutInfo }: AboutProps) => {
-  const ABOUT_SCENE = "/about_background_scene.json";
   const content = aboutInfo ?? fallbackAboutInfo;
   const imageUrl = content.aboutImage?.url || fallbackAboutInfo.aboutImage?.url;
   const imageAlt = content.aboutImageAlt || fallbackAboutInfo.aboutImageAlt;
+  const instagramUrl = content.instagramUrl || fallbackAboutInfo.instagramUrl;
+  const twitterUrl = content.twitterUrl || fallbackAboutInfo.twitterUrl;
+  const linkedinUrl = content.linkedinUrl || fallbackAboutInfo.linkedinUrl;
+  const email = content.email || fallbackAboutInfo.email;
 
   return (
-    <div className="relative min-h-screen">
-      <div className="fixed top-0 left-0 h-screen w-full">
-        <UnicornScene
-          production={true}
-          scale={1}
-          jsonFilePath={ABOUT_SCENE}
-          dpi={1.5}
-          sdkUrl={UNICORN_STUDIO_SDK_URL}
-        />
-      </div>
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-3xl flex-col items-center overflow-y-auto px-4 pt-24 pb-8 text-center text-lg lg:pt-20 xl:w-auto">
-        <div className="flex flex-1 flex-col items-center justify-center gap-6">
-          <p>{content.aboutBio}</p>
-          <div className="relative h-70 w-50 shrink-0">
+    <div className="flex min-h-dvh w-full flex-col justify-between bg-black text-white">
+      <div className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-6 pt-24 pb-8 md:px-10 lg:px-12 lg:pt-28">
+        <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-14 lg:items-stretch lg:gap-28">
+          <div className="relative mx-auto aspect-4/5 w-full max-w-md overflow-hidden lg:col-span-4 lg:mx-0 lg:aspect-auto lg:h-full lg:max-w-none">
             {imageUrl && (
               <Image
                 src={imageUrl}
                 alt={imageAlt}
                 fill
-                sizes="200px"
+                priority
+                sizes="(max-width: 1024px) 90vw, 42vw"
                 placeholder={content.aboutImage?.blurDataURL ? "blur" : "empty"}
                 blurDataURL={content.aboutImage?.blurDataURL ?? undefined}
                 className="object-cover"
               />
             )}
           </div>
-          <p className="">{content.collaborationNote}</p>
-        </div>
-        <div className="mt-auto flex w-full flex-col items-center gap-4 pt-12 text-center text-lg xl:right-8 xl:left-8 xl:flex-row xl:justify-between xl:text-left">
-          <div className="flex flex-col items-center gap-4 xl:flex-row xl:gap-6">
-            {content.email && (
-              <a
-                href={`mailto:${content.email}`}
-                className="text-sm transition-colors hover:text-gray-300 xl:text-lg"
-              >
-                {content.email}
-              </a>
-            )}
-            <div className="flex items-center gap-4">
-              {content.instagramUrl && (
-                <a
-                  href={content.instagramUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="transition-colors hover:text-gray-300"
-                >
-                  <FaInstagram className="text-xl" />
-                </a>
-              )}
-              {content.twitterUrl && (
-                <a
-                  href={content.twitterUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="transition-colors hover:text-gray-300"
-                >
-                  <FaXTwitter className="text-xl" />
-                </a>
+          <div className="space-y-6 text-base leading-relaxed text-white/90 lg:col-span-6">
+            <p>{content.aboutBio}</p>
+            <p>{content.collaborationNote}</p>
+            <div className="flex flex-col gap-6 pt-4 sm:flex-row sm:items-start sm:justify-between sm:gap-10">
+              <div>
+                <h2 className="text-xs tracking-widest text-white/50 uppercase">
+                  Socials
+                </h2>
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium text-white/90">
+                  {instagramUrl && (
+                    <a
+                      href={instagramUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="transition-colors hover:text-white"
+                    >
+                      Instagram
+                    </a>
+                  )}
+                  {twitterUrl && (
+                    <a
+                      href={twitterUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="transition-colors hover:text-white"
+                    >
+                      X
+                    </a>
+                  )}
+                  {linkedinUrl && (
+                    <a
+                      href={linkedinUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="transition-colors hover:text-white"
+                    >
+                      LinkedIn
+                    </a>
+                  )}
+                </div>
+              </div>
+              {email && (
+                <div>
+                  <h2 className="text-xs tracking-widest text-white/50 uppercase">
+                    Email
+                  </h2>
+                  <a
+                    href={`mailto:${email}`}
+                    className="mt-2.5 inline-block text-sm font-medium text-white/90 transition-colors hover:text-white"
+                  >
+                    {email}
+                  </a>
+                </div>
               )}
             </div>
           </div>
-          <div className="text-sm xl:text-lg">
-            <p>Copyright © 2026</p>
-          </div>
         </div>
       </div>
+      <HalftoneWordmarkFooter
+        wordmark="Shivamm Paathak"
+        mobileWordmark={"Shivamm\nPaathak"}
+        label=""
+        meta=""
+        columns={[]}
+        backToTop={false}
+        palette={{ background: "#000000" }}
+        scaleY={1.2}
+        mobileScaleY={1.15}
+        mobileDotGap={4}
+        height=""
+        className="h-[clamp(190px,48vw,290px)] w-full shrink-0 sm:h-[clamp(130px,18vw,280px)]"
+      />
     </div>
   );
 };

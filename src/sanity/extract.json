@@ -153,6 +153,13 @@
         },
         "optional": true
       },
+      "linkedinUrl": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
       "email": {
         "type": "objectAttribute",
         "value": {

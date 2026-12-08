@@ -41,6 +41,7 @@ export type AboutPage = {
   aboutImageAlt: string;
   instagramUrl?: string;
   twitterUrl?: string;
+  linkedinUrl?: string;
   email?: string;
 };
 
@@ -356,7 +357,7 @@ export type LATEST_PROJECTS_QUERY_RESULT = Array<{
 
 // Source: src/sanity/lib/queries.ts
 // Variable: ABOUT_PAGE_QUERY
-// Query: *[_type == "aboutPage"][0] {    landingIntro,    aboutBio,    collaborationNote,    "aboutImage": aboutImage.asset-> {      url,      "width": metadata.dimensions.width,      "height": metadata.dimensions.height,      "blurDataURL": metadata.lqip    },    aboutImageAlt,    instagramUrl,    twitterUrl,    email  }
+// Query: *[_type == "aboutPage"][0] {    landingIntro,    aboutBio,    collaborationNote,    "aboutImage": aboutImage.asset-> {      url,      "width": metadata.dimensions.width,      "height": metadata.dimensions.height,      "blurDataURL": metadata.lqip    },    aboutImageAlt,    instagramUrl,    twitterUrl,    linkedinUrl,    email  }
 export type ABOUT_PAGE_QUERY_RESULT = {
   landingIntro: string;
   aboutBio: string;
@@ -370,6 +371,7 @@ export type ABOUT_PAGE_QUERY_RESULT = {
   aboutImageAlt: string;
   instagramUrl: string | null;
   twitterUrl: string | null;
+  linkedinUrl: string | null;
   email: string | null;
 } | null;
 
@@ -381,6 +383,6 @@ declare module "@sanity/client" {
     '\n  *[_type == "project" && slug.current == $slug][0] {\n    _id,\n    "slug": slug.current,\n    "category": category->title,\n    client,\n    shootTitle,\n    gallery[] {\n      "mediaType": select(\n        _type == "galleryImage" => "image",\n        _type == "galleryVideo" => "video"\n      ),\n      "image": select(\n        _type == "galleryImage" => asset-> {\n          url,\n          "width": metadata.dimensions.width,\n          "height": metadata.dimensions.height,\n          "blurDataURL": metadata.lqip\n        }\n      ),\n      "video": select(\n        _type == "galleryVideo" => asset->url\n      ),\n      alt\n    },\n    behindTheScenes[] {\n      "mediaType": select(\n        _type == "btsImage" => "image",\n        _type == "btsVideo" => "video"\n      ),\n      "image": select(\n        _type == "btsImage" => asset-> {\n          url,\n          "width": metadata.dimensions.width,\n          "height": metadata.dimensions.height,\n          "blurDataURL": metadata.lqip\n        }\n      ),\n      "video": select(\n        _type == "btsVideo" => asset->url\n      ),\n      alt\n    }\n  }\n': PROJECT_BY_SLUG_QUERY_RESULT;
     '\n  *[_type == "project" && category->slug.current == $category] | order(_createdAt desc) {\n    _id,\n    "projectId": slug.current,\n    "title": select(\n      defined(client) && client != "" && defined(shootTitle) && shootTitle != "" => client + " " + shootTitle,\n      coalesce(client, shootTitle)\n    ),\n    "imageUrl": gallery[_type == "galleryImage"][0].asset->url,\n    "altText": coalesce(\n      gallery[_type == "galleryImage"][0].alt,\n      select(\n        defined(client) && client != "" && defined(shootTitle) && shootTitle != "" => client + " " + shootTitle,\n        coalesce(client, shootTitle)\n      ),\n      "Project cover"\n    )\n  }\n': PROJECTS_BY_CATEGORY_QUERY_RESULT;
     '\n  *[_type == "project"] | order(_createdAt desc)[0...5] {\n    _id,\n    "slug": slug.current,\n    "title": select(\n      defined(client) && client != "" && defined(shootTitle) && shootTitle != "" => client + " " + shootTitle,\n      coalesce(client, shootTitle)\n    ),\n    "category": category->title,\n    "image": gallery[_type == "galleryImage"][0].asset-> {\n      url,\n      "width": metadata.dimensions.width,\n      "height": metadata.dimensions.height,\n      "blurDataURL": metadata.lqip\n    },\n    "alt": coalesce(\n      gallery[_type == "galleryImage"][0].alt,\n      select(\n        defined(client) && client != "" && defined(shootTitle) && shootTitle != "" => client + " " + shootTitle,\n        coalesce(client, shootTitle)\n      ),\n      "Project cover"\n    )\n  }\n': LATEST_PROJECTS_QUERY_RESULT;
-    '\n  *[_type == "aboutPage"][0] {\n    landingIntro,\n    aboutBio,\n    collaborationNote,\n    "aboutImage": aboutImage.asset-> {\n      url,\n      "width": metadata.dimensions.width,\n      "height": metadata.dimensions.height,\n      "blurDataURL": metadata.lqip\n    },\n    aboutImageAlt,\n    instagramUrl,\n    twitterUrl,\n    email\n  }\n': ABOUT_PAGE_QUERY_RESULT;
+    '\n  *[_type == "aboutPage"][0] {\n    landingIntro,\n    aboutBio,\n    collaborationNote,\n    "aboutImage": aboutImage.asset-> {\n      url,\n      "width": metadata.dimensions.width,\n      "height": metadata.dimensions.height,\n      "blurDataURL": metadata.lqip\n    },\n    aboutImageAlt,\n    instagramUrl,\n    twitterUrl,\n    linkedinUrl,\n    email\n  }\n': ABOUT_PAGE_QUERY_RESULT;
   }
 }
