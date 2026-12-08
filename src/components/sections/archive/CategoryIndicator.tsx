@@ -42,7 +42,7 @@ const CategoryIndicator = ({
             key={cat._id}
             className={`category-item category-item-${cat.slug} absolute inset-x-0 top-0 mx-auto flex h-full w-fit items-center justify-center px-2 text-center whitespace-nowrap opacity-0 hover:text-white/70 ${activeCategory === cat.slug ? "pointer-events-auto" : "pointer-events-none"}`}
           >
-            <span className="font-unbounded block text-center uppercase">
+            <span className="block text-center text-sm uppercase lg:text-lg">
               {cat.title}
             </span>
           </TransitionLink>

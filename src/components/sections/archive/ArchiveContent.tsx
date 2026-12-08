@@ -40,9 +40,6 @@ const ArchiveContent = ({
         ? 1
         : 0.5;
 
-      // Inner edges of the 4 images relative to the layer center:
-      // top/bottom: top-[-450px] h-[300px] => 150px
-      // left/right: left-[-450px] w-[250px] => 200px
       const innerOffsetY = 150 * layerScale;
       const innerOffsetX = 200 * layerScale;
 
@@ -62,8 +59,10 @@ const ArchiveContent = ({
     };
     window.addEventListener("resize", handleResize);
 
-    let targetScroll = 0;
-    let currentScroll = 0;
+    const initialOffset = -250;
+    let targetScroll = initialOffset;
+    let currentScroll = initialOffset;
+
     const easeFactor = 0.12;
 
     const observer = Observer.create({
@@ -151,11 +150,11 @@ const ArchiveContent = ({
               key={cat._id}
               className="category-layer absolute flex scale-[0.50] items-center justify-center md:scale-100"
               style={{
-                transform: `translateZ(${-i * 1300}px)`,
+                transform: `translateZ(${-i * 1300 - 250}px)`,
               }}
             >
               {catImages[0]?.url && (
-                <div className="absolute top-[-450px] left-1/2 h-[300px] w-[250px] -translate-x-1/2 overflow-hidden bg-black">
+                <div className="absolute -top-112.5 left-1/2 h-75 w-62.5 -translate-x-1/2 overflow-hidden bg-black">
                   <Image
                     src={catImages[0].url}
                     fill
@@ -165,7 +164,7 @@ const ArchiveContent = ({
                 </div>
               )}
               {catImages[1]?.url && (
-                <div className="absolute bottom-[-450px] left-1/2 h-[300px] w-[250px] -translate-x-1/2 overflow-hidden bg-black">
+                <div className="absolute -bottom-112.5 left-1/2 h-75 w-62.5 -translate-x-1/2 overflow-hidden bg-black">
                   <Image
                     src={catImages[1].url}
                     fill
@@ -175,7 +174,7 @@ const ArchiveContent = ({
                 </div>
               )}
               {catImages[2]?.url && (
-                <div className="absolute top-1/2 left-[-450px] h-[300px] w-[250px] -translate-y-1/2 overflow-hidden bg-black">
+                <div className="absolute top-1/2 -left-112.5 h-75 w-62.5 -translate-y-1/2 overflow-hidden bg-black">
                   <Image
                     src={catImages[2].url}
                     fill
@@ -185,7 +184,7 @@ const ArchiveContent = ({
                 </div>
               )}
               {catImages[3]?.url && (
-                <div className="absolute top-1/2 right-[-450px] h-[300px] w-[250px] -translate-y-1/2 overflow-hidden bg-black">
+                <div className="absolute top-1/2 -right-112.5 h-75 w-62.5 -translate-y-1/2 overflow-hidden bg-black">
                   <Image
                     src={catImages[3].url}
                     fill
