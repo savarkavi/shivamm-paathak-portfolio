@@ -8,6 +8,7 @@ import WarpText from "./WarpText";
 const GRID_SIZE = 10;
 const RIPPLE_RGB = "255, 191, 69"; // #ffbf45
 const RIPPLE_DURATION_MS = 1600;
+const AUTO_RIPPLE_INTERVAL_MS = 4000;
 const MAX_ACTIVE_RIPPLES = 24;
 const INTERACTIVE_SELECTOR =
   "a, button, input, textarea, select, [role='button'], [data-no-ripple]";
@@ -79,9 +80,7 @@ export const WovenLightHero = () => {
           />
         </div>
 
-        <div
-          className={`relative z-10 -mt-2 max-w-sm px-6 text-center text-white sm:max-w-md lg:hidden`}
-        >
+        <div className="relative z-10 -mt-12 max-w-sm px-6 text-center text-white sm:-mt-4 sm:max-w-md lg:hidden">
           <HeroBio className="text-center text-[0.8125rem] leading-relaxed tracking-wide sm:text-sm" />
         </div>
       </div>
@@ -241,25 +240,10 @@ const GridRippleCanvas = ({
       rafId = requestAnimationFrame(draw);
     };
 
-    const handlePointerDown = (event: PointerEvent) => {
-      if (event.button !== 0) return;
-      if (
-        event.target instanceof Element &&
-        event.target.closest(INTERACTIVE_SELECTOR)
-      ) {
-        return;
-      }
+    const getRippleMaxRadius = (w: number, h: number) =>
+      Math.max(260, Math.min(Math.hypot(w, h) * 0.36, 520));
 
-      const rect = container.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
-
-      const maxRadius = Math.max(
-        260,
-        Math.min(Math.hypot(rect.width, rect.height) * 0.36, 520),
-      );
-
+    const spawnRipple = (x: number, y: number, maxRadius: number) => {
       if (ripples.length >= MAX_ACTIVE_RIPPLES) {
         ripples.shift();
       }
@@ -276,13 +260,43 @@ const GridRippleCanvas = ({
       }
     };
 
+    const spawnCenterWave = () => {
+      if (document.hidden || width <= 0 || height <= 0) return;
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+      spawnRipple(width / 2, height / 2, getRippleMaxRadius(width, height));
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.button !== 0) return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest(INTERACTIVE_SELECTOR)
+      ) {
+        return;
+      }
+
+      const rect = container.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
+
+      spawnRipple(x, y, getRippleMaxRadius(rect.width, rect.height));
+    };
+
     resize();
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
     window.addEventListener("resize", resize);
     window.addEventListener("pointerdown", handlePointerDown);
+    const autoWaveInterval = window.setInterval(
+      spawnCenterWave,
+      AUTO_RIPPLE_INTERVAL_MS,
+    );
 
     return () => {
+      window.clearInterval(autoWaveInterval);
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
       }
