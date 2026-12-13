@@ -54,15 +54,15 @@ export const HeroStage = () => {
         <div className="pointer-events-auto relative h-[clamp(7.5rem,30vw,11rem)] w-screen text-[#FFCA69] sm:h-[24vw] lg:h-160">
           <WarpText
             text="SHIVAMM PAATHAK"
-            subtextLeft="STUDIO — EST. 2015"
-            subtextRight="INDEPENDENT — INDIA"
-            subtextPosition={isDesktop ? "bottom" : "top"}
+            subtextLeft="STUDIO"
+            subtextRight="EST. 2015"
+            subtextPosition="bottom"
             subtextFontFamily="var(--font-anton)"
-            subtextFontSize={isDesktop ? "3rem" : "5rem"}
+            subtextFontSize="6rem"
             subtextFontWeight={800}
             subtextLetterSpacing="0.06em"
-            subtextGap={isDesktop ? 0.14 : 0.22}
-            subtextMarquee={!isDesktop}
+            subtextGap={0.14}
+            subtextMarquee={false}
             color="#FFCA69"
             fontFamily="var(--font-anton)"
             fontSize="16rem"
@@ -82,7 +82,7 @@ export const HeroStage = () => {
           />
         </div>
 
-        <div className="relative z-10 -mt-4 max-w-sm px-6 text-center text-white sm:max-w-md lg:hidden">
+        <div className="relative z-10 mt-1 max-w-sm px-6 text-center text-white sm:-mt-4 sm:max-w-md lg:hidden">
           <HeroBio className="text-center text-[0.8125rem] leading-relaxed tracking-wide sm:text-sm" />
         </div>
       </div>
