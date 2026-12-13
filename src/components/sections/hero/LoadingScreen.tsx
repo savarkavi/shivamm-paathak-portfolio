@@ -1,132 +1,107 @@
 "use client";
 
-import UnicornScene from "unicornstudio-react/next";
-import { useState, useRef } from "react";
+import { useRef, useState, type FC } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { UNICORN_STUDIO_SDK_URL } from "@/lib/unicorn";
+import { useMediaQuery } from "usehooks-ts";
+import CrystalizedBall from "./CrystalizedBall";
 
 gsap.registerPlugin(useGSAP);
 
 interface LoadingScreenProps {
-  isLoaded: boolean;
-  onIntroComplete: () => void;
+  isLoaded?: boolean;
+  onIntroComplete?: () => void;
 }
 
-const LoadingScreen = ({ isLoaded, onIntroComplete }: LoadingScreenProps) => {
+const LoadingScreen: FC<LoadingScreenProps> = ({ onIntroComplete }) => {
   const [show, setShow] = useState(true);
-  const [showIntroScene, setShowIntroScene] = useState(true);
-  const [showLoadingCopy, setShowLoadingCopy] = useState(true);
-  const [isIntroSceneLoaded, setIsIntroSceneLoaded] = useState(false);
+  const [isBallLoaded, setIsBallLoaded] = useState(false);
+  const [isExiting, setIsExiting] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef<HTMLDivElement>(null);
-  const titleRef = useRef<HTMLParagraphElement>(null);
-  const loadingTextRef = useRef<HTMLParagraphElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const isMobile = useMediaQuery("(max-width: 639px)", {
+    initializeWithValue: false,
+  });
 
-  useGSAP(() => {
-    if (!isIntroSceneLoaded) return;
-
-    gsap
-      .timeline({
-        onComplete: () => {
-          setShowIntroScene(false);
-          setShowLoadingCopy(false);
-          onIntroComplete();
-        },
-      })
-      .to(sceneRef.current, {
-        opacity: 1,
-        duration: 1.2,
-        delay: 1,
-        ease: "power2.out",
-      })
-      .to(sceneRef.current, {
-        opacity: 1,
-        duration: 3,
-      })
-      .to(
-        titleRef.current,
-        {
-          y: 0,
-          duration: 1.2,
-          ease: "power3.inOut",
-        },
-        ">",
-      )
-      .to(
-        loadingTextRef.current,
-        {
-          y: 0,
-          duration: 1.2,
-          ease: "power3.inOut",
-        },
-        "<",
-      )
-      .to(
-        sceneRef.current,
-        {
-          opacity: 0,
-          duration: 1.2,
-          ease: "power2.inOut",
-        },
-        "<",
+  useGSAP(
+    () => {
+      if (!isBallLoaded || !buttonRef.current) return;
+      gsap.fromTo(
+        buttonRef.current,
+        { opacity: 0, scale: 0.94 },
+        { opacity: 1, scale: 1, duration: 0.6, ease: "power2.out" },
       );
-  }, [isIntroSceneLoaded]);
+    },
+    { scope: containerRef, dependencies: [isBallLoaded] },
+  );
 
-  useGSAP(() => {
-    if (!isLoaded) return;
+  useGSAP(
+    () => {
+      if (!isExiting || !containerRef.current) return;
+      gsap.to(containerRef.current, {
+        opacity: 0,
+        duration: 0.85,
+        ease: "power2.inOut",
+        onComplete: () => {
+          setShow(false);
+          onIntroComplete?.();
+        },
+      });
+    },
+    { scope: containerRef, dependencies: [isExiting] },
+  );
 
-    gsap.to(containerRef.current, {
-      opacity: 0,
-      duration: 1,
-      ease: "power2.inOut",
-      onComplete: () => setShow(false),
-    });
-  }, [isLoaded]);
+  const handleEnter = () => {
+    if (isExiting) return;
+    setIsExiting(true);
+  };
 
   if (!show) return null;
 
   return (
     <div
       ref={containerRef}
-      className="absolute inset-0 z-100 flex h-dvh flex-col items-center justify-center bg-black"
+      className={`absolute inset-0 z-100 flex h-dvh w-full items-center justify-center bg-black ${
+        isExiting ? "pointer-events-none" : ""
+      }`}
     >
-      {showIntroScene && (
-        <div
-          ref={sceneRef}
-          className="absolute h-screen w-full bg-black opacity-0"
-        >
-          <UnicornScene
-            projectId="tyj5qecyYkVUtNrUIidl"
-            production={true}
-            scale={1}
-            dpi={1}
-            onLoad={() => setIsIntroSceneLoaded(true)}
-            sdkUrl={UNICORN_STUDIO_SDK_URL}
-          />
-        </div>
-      )}
+      <CrystalizedBall
+        preset="plasma"
+        color="#eab308"
+        size={isMobile ? 0.7 : 0.5}
+        crackle={0.85}
+        fill={0.5}
+        interactive
+        hoverStrength={0.5}
+        strands={3}
+        flares={0.5}
+        glow={0.9}
+        sparks={0.5}
+        particleCount={10000}
+        motion="rise"
+        particleShape="round"
+        depth={0.6}
+        sway={0.5}
+        twinkle={0.5}
+        haze={0.7}
+        dustSpeed={1}
+        speed={1}
+        intro
+        onIntroComplete={() => setIsBallLoaded(true)}
+        paused={false}
+      />
 
-      {showLoadingCopy && (
-        <div className="pointer-events-none absolute top-1/2 left-1/2 z-10 flex -translate-1/2 flex-col items-center gap-4">
-          <p
-            ref={titleRef}
-            className={`text-center text-xl font-bold tracking-[0.35em] uppercase md:text-3xl`}
-            style={{
-              transform: showIntroScene ? "translateY(-38vh)" : "translateY(0)",
-            }}
+      {isBallLoaded && (
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+          <button
+            ref={buttonRef}
+            type="button"
+            onClick={handleEnter}
+            disabled={isExiting}
+            className="pointer-events-auto cursor-pointer rounded-full border border-amber-400/35 px-7 py-2.5 indent-[0.35em] text-xs font-medium tracking-[0.35em] text-amber-100/90 uppercase opacity-0 backdrop-blur-[2px] transition-[color,background-color,border-color,box-shadow] duration-300 hover:border-amber-300/80 hover:bg-amber-400/15 hover:text-white hover:shadow-[0_0_24px_rgba(234,179,8,0.35)] focus-visible:ring-2 focus-visible:ring-amber-400/70 focus-visible:outline-none sm:text-sm"
           >
-            Shivamm Paathak
-          </p>
-          <p
-            ref={loadingTextRef}
-            className={`text-sm font-bold tracking-[0.3em] uppercase`}
-            style={{
-              transform: showIntroScene ? "translateY(38vh)" : "translateY(0)",
-            }}
-          >
-            Studio
-          </p>
+            ENTER
+          </button>
         </div>
       )}
     </div>
