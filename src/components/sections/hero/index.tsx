@@ -7,7 +7,7 @@ import HeroFooter from "./HeroFooter";
 import { useHeroScene } from "./HeroSceneContext";
 import LoadingScreen from "./LoadingScreen";
 import { UNICORN_STUDIO_SDK_URL } from "@/lib/unicorn";
-import { WovenLightHero } from "./WovenLightHero";
+import { HeroStage } from "./HeroStage";
 
 type HeroProps = {
   aboutInfo?: AboutPageContent | null;
@@ -32,7 +32,7 @@ const Hero = ({ aboutInfo, latestProjects }: HeroProps) => {
           isProjectsExpanded ? "opacity-20 lg:opacity-100" : "opacity-100"
         }`}
       >
-        <WovenLightHero />
+        <HeroStage />
         <UnicornScene
           key={scenePath}
           jsonFilePath={scenePath}
