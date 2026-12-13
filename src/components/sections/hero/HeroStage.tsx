@@ -6,11 +6,11 @@ import { HeroBio } from "./HeroFooter";
 import WarpText from "./WarpText";
 
 export const HeroStage = () => {
-  const [isSingleLine, setIsSingleLine] = useState(true);
+  const [isDesktop, setIsDesktop] = useState(true);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(min-width: 640px)");
-    const syncLayout = () => setIsSingleLine(mediaQuery.matches);
+    const syncLayout = () => setIsDesktop(mediaQuery.matches);
 
     syncLayout();
     mediaQuery.addEventListener("change", syncLayout);
@@ -51,27 +51,27 @@ export const HeroStage = () => {
         <h1 className="sr-only">Shivamm Paathak</h1>
         <p className="sr-only">Studio — Photographer / Filmmaker</p>
 
-        <div className="pointer-events-auto relative h-[clamp(15rem,76vw,24rem)] w-screen text-[#FFCA69] sm:h-[24vw] lg:h-160">
+        <div className="pointer-events-auto relative h-[clamp(7.5rem,30vw,11rem)] w-screen text-[#FFCA69] sm:h-[24vw] lg:h-160">
           <WarpText
-            text={isSingleLine ? "SHIVAMM PAATHAK" : "SHIVAMM\nPAATHAK"}
+            text="SHIVAMM PAATHAK"
             subtextLeft="STUDIO — EST. 2015"
             subtextRight="INDEPENDENT — INDIA"
-            subtextPosition={isSingleLine ? "bottom" : "top"}
+            subtextPosition={isDesktop ? "bottom" : "top"}
             subtextFontFamily="var(--font-anton)"
-            subtextFontSize={isSingleLine ? "3rem" : "2.8rem"}
+            subtextFontSize={isDesktop ? "3rem" : "5rem"}
             subtextFontWeight={800}
             subtextLetterSpacing="0.06em"
-            subtextGap={0.14}
-            subtextMarquee={!isSingleLine}
+            subtextGap={isDesktop ? 0.14 : 0.22}
+            subtextMarquee={!isDesktop}
             color="#FFCA69"
             fontFamily="var(--font-anton)"
             fontSize="16rem"
             fontWeight={800}
-            letterSpacing={isSingleLine ? "0em" : "0.03em"}
-            lineHeight={isSingleLine ? "12rem" : "16rem"}
+            letterSpacing="0em"
+            lineHeight="12rem"
             scaleY={1.1}
             curve={0}
-            warpStrength={isSingleLine ? 0.08 : 0.05}
+            warpStrength={isDesktop ? 0.08 : 0.05}
             refraction={0}
             warpScale={1.1}
             pointerStrength={0.7}
@@ -82,7 +82,7 @@ export const HeroStage = () => {
           />
         </div>
 
-        <div className="relative z-10 -mt-12 max-w-sm px-6 text-center text-white sm:-mt-4 sm:max-w-md lg:hidden">
+        <div className="relative z-10 -mt-4 max-w-sm px-6 text-center text-white sm:max-w-md lg:hidden">
           <HeroBio className="text-center text-[0.8125rem] leading-relaxed tracking-wide sm:text-sm" />
         </div>
       </div>
