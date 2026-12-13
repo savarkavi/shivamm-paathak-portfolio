@@ -32,13 +32,13 @@ const ArchiveContent = ({
     const rearFadeStart = focusPoint - spacing;
     const minRearOpacity = 0.01;
 
+    const desktopMedia = window.matchMedia("(min-width: 768px)");
+
     const getExitZ = () => {
       const container = containerRef.current;
       const width = container?.clientWidth || window.innerWidth;
       const height = container?.clientHeight || window.innerHeight;
-      const layerScale = window.matchMedia("(min-width: 768px)").matches
-        ? 1
-        : 0.5;
+      const layerScale = desktopMedia.matches ? 1 : 0.5;
 
       const innerOffsetY = 150 * layerScale;
       const innerOffsetX = 200 * layerScale;
@@ -71,8 +71,10 @@ const ArchiveContent = ({
       preventDefault: true,
       onChange: (self) => {
         const isWheel = self.event.type === "wheel";
+        const isMobile = !desktopMedia.matches;
         const multiplier = isWheel ? 2 : 8; // Much faster for touch drag
-        targetScroll += self.deltaY * multiplier;
+        const direction = isMobile && !isWheel ? -1 : 1;
+        targetScroll += self.deltaY * multiplier * direction;
       },
     });
 
