@@ -1,11 +1,17 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { usePathname } from "next/navigation";
 
 gsap.registerPlugin(useGSAP);
+
+const HIDDEN_WRAPPER_STYLE: CSSProperties = {
+  display: "none",
+  visibility: "hidden",
+  opacity: 0,
+};
 
 const PageTransition = () => {
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -13,6 +19,7 @@ const PageTransition = () => {
   const blackRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const pathname = usePathname();
+  const isHome = !pathname || pathname === "/";
 
   useGSAP(
     () => {
@@ -27,15 +34,25 @@ const PageTransition = () => {
       gsap.killTweensOf([wrapper, white, black]);
 
       // Skip transition on home page
-      if (pathname === "/") {
+      if (isHome) {
         gsap.set(white, { clipPath: "inset(0% 0% 100% 0%)" });
         gsap.set(black, { clipPath: "inset(0% 0% 100% 0%)" });
-        gsap.set(wrapper, { pointerEvents: "none" });
+        gsap.set(wrapper, {
+          display: "none",
+          visibility: "hidden",
+          opacity: 0,
+          pointerEvents: "none",
+        });
         return;
       }
 
       // Both layers start fully visible (covering the screen)
-      gsap.set(wrapper, { pointerEvents: "all" });
+      gsap.set(wrapper, {
+        display: "block",
+        visibility: "visible",
+        opacity: 1,
+        pointerEvents: "all",
+      });
       gsap.set(white, { clipPath: "inset(0% 0% 0% 0%)" });
       gsap.set(black, { clipPath: "inset(0% 0% 0% 0%)" });
 
@@ -45,7 +62,12 @@ const PageTransition = () => {
       const tl = gsap.timeline({
         delay: 2,
         onComplete: () => {
-          gsap.set(wrapper, { pointerEvents: "none" });
+          gsap.set(wrapper, {
+            display: "none",
+            visibility: "hidden",
+            opacity: 0,
+            pointerEvents: "none",
+          });
         },
       });
       tlRef.current = tl;
@@ -64,10 +86,9 @@ const PageTransition = () => {
         "-=0.8",
       );
     },
-    { dependencies: [pathname] },
+    { dependencies: [isHome, pathname] },
   );
 
-  const isHome = pathname === "/";
   const initialClip = isHome ? "inset(0% 0% 100% 0%)" : "inset(0% 0% 0% 0%)";
 
   return (
@@ -75,6 +96,7 @@ const PageTransition = () => {
       id="page-transition"
       ref={wrapperRef}
       className="pointer-events-none fixed inset-0 z-9999"
+      style={isHome ? HIDDEN_WRAPPER_STYLE : undefined}
     >
       {/* White layer — behind black */}
       <div

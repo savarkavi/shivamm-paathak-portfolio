@@ -51,7 +51,13 @@ const TransitionLink = forwardRef<HTMLAnchorElement, TransitionLinkProps>(
         }
 
         // Enter: White slides up from bottom first, then black follows
-        gsap.set(wrapper, { pointerEvents: "all" });
+        gsap.killTweensOf([wrapper, white, black]);
+        gsap.set(wrapper, {
+          display: "block",
+          visibility: "visible",
+          opacity: 1,
+          pointerEvents: "all",
+        });
         gsap.set(white, { clipPath: "inset(100% 0% 0% 0%)" });
         gsap.set(black, { clipPath: "inset(100% 0% 0% 0%)" });
 
