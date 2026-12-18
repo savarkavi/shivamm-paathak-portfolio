@@ -7,10 +7,16 @@ import { usePathname } from "next/navigation";
 
 gsap.registerPlugin(useGSAP);
 
+export const PAGE_TRANSITION_ACTIVE_ATTR = "data-transition-active";
+
 const HIDDEN_WRAPPER_STYLE: CSSProperties = {
   display: "none",
   visibility: "hidden",
   opacity: 0,
+};
+
+const HIDDEN_LAYER_STYLE: CSSProperties = {
+  clipPath: "inset(0% 0% 100% 0%)",
 };
 
 const PageTransition = () => {
@@ -33,8 +39,12 @@ const PageTransition = () => {
       tlRef.current = null;
       gsap.killTweensOf([wrapper, white, black]);
 
-      // Skip transition on home page
-      if (isHome) {
+      const isActiveTransition =
+        wrapper.getAttribute(PAGE_TRANSITION_ACTIVE_ATTR) === "true";
+      wrapper.removeAttribute(PAGE_TRANSITION_ACTIVE_ATTR);
+
+      // Stay hidden on initial load / reload, browser back-forward, and home page
+      if (isHome || !isActiveTransition) {
         gsap.set(white, { clipPath: "inset(0% 0% 100% 0%)" });
         gsap.set(black, { clipPath: "inset(0% 0% 100% 0%)" });
         gsap.set(wrapper, {
@@ -89,21 +99,19 @@ const PageTransition = () => {
     { dependencies: [isHome, pathname] },
   );
 
-  const initialClip = isHome ? "inset(0% 0% 100% 0%)" : "inset(0% 0% 0% 0%)";
-
   return (
     <div
       id="page-transition"
       ref={wrapperRef}
       className="pointer-events-none fixed inset-0 z-9999"
-      style={isHome ? HIDDEN_WRAPPER_STYLE : undefined}
+      style={HIDDEN_WRAPPER_STYLE}
     >
       {/* White layer — behind black */}
       <div
         id="transition-white"
         ref={whiteRef}
         className="absolute inset-0 bg-[#ffbf45]"
-        style={{ clipPath: initialClip }}
+        style={HIDDEN_LAYER_STYLE}
       />
 
       {/* Black layer — on top with logo */}
@@ -111,7 +119,7 @@ const PageTransition = () => {
         id="transition-black"
         ref={blackRef}
         className="absolute inset-0 flex items-center justify-center bg-black"
-        style={{ clipPath: initialClip }}
+        style={HIDDEN_LAYER_STYLE}
       >
         {/* Logo + Text at center */}
         <div className="flex flex-col items-center justify-center">

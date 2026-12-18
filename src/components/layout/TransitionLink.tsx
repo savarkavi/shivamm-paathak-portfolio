@@ -3,6 +3,7 @@
 import { useRouter, usePathname } from "next/navigation";
 import { ReactNode, useCallback, forwardRef } from "react";
 import gsap from "gsap";
+import { PAGE_TRANSITION_ACTIVE_ATTR } from "./PageTransition";
 
 interface TransitionLinkProps {
   href: string;
@@ -11,12 +12,11 @@ interface TransitionLinkProps {
   onClick?: () => void;
 }
 
-const isHomeHref = (href: string) => {
-  if (href === "/") return true;
+const resolvePathname = (href: string) => {
   try {
-    return new URL(href, window.location.href).pathname === "/";
+    return new URL(href, window.location.href).pathname;
   } catch {
-    return false;
+    return href;
   }
 };
 
@@ -32,18 +32,23 @@ const TransitionLink = forwardRef<HTMLAnchorElement, TransitionLinkProps>(
         // Call the optional onClick first (e.g. closing mobile menu)
         onClick?.();
 
-        // Skip transition if already on the same page
-        if (pathname === href) return;
+        if (!href || href.startsWith("#")) return;
 
-        // Skip transition when navigating to the home page
-        if (isHomeHref(href)) {
-          router.push(href);
-          return;
-        }
+        const targetPathname = resolvePathname(href);
+
+        // Skip transition if already on the same route
+        if (pathname === targetPathname) return;
 
         const wrapper = document.getElementById("page-transition");
         const white = document.getElementById("transition-white");
         const black = document.getElementById("transition-black");
+
+        // Skip transition when navigating to the home page
+        if (targetPathname === "/") {
+          wrapper?.removeAttribute(PAGE_TRANSITION_ACTIVE_ATTR);
+          router.push(href);
+          return;
+        }
 
         if (!wrapper || !white || !black) {
           router.push(href);
@@ -51,6 +56,7 @@ const TransitionLink = forwardRef<HTMLAnchorElement, TransitionLinkProps>(
         }
 
         // Enter: White slides up from bottom first, then black follows
+        wrapper.setAttribute(PAGE_TRANSITION_ACTIVE_ATTR, "true");
         gsap.killTweensOf([wrapper, white, black]);
         gsap.set(wrapper, {
           display: "block",
