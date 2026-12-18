@@ -4,6 +4,7 @@ import {
   Unbounded,
   BBH_Hegarty,
   Galada,
+  Reenie_Beanie,
 } from "next/font/google";
 import localFont from "next/font/local";
 
@@ -35,6 +36,12 @@ export const galada = Galada({
   subsets: ["latin"],
   weight: ["400"],
   variable: "--font-galada",
+});
+
+export const reenieBeanie = Reenie_Beanie({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-reenie-beanie",
 });
 
 export const switzer = localFont({

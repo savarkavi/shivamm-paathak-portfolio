@@ -4,6 +4,7 @@ import {
   archivoBlack,
   bbhHegarty,
   galada,
+  reenieBeanie,
   switzer,
   unbounded,
 } from "@/fonts";
@@ -22,7 +23,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${switzer.className} ${switzer.variable} ${anton.className} ${anton.variable} ${archivoBlack.className} ${unbounded.className} ${unbounded.variable} ${bbhHegarty.className} ${bbhHegarty.variable} ${galada.className} ${galada.variable}`}
+        className={`${switzer.className} ${switzer.variable} ${anton.className} ${anton.variable} ${archivoBlack.className} ${unbounded.className} ${unbounded.variable} ${bbhHegarty.className} ${bbhHegarty.variable} ${galada.className} ${galada.variable} ${reenieBeanie.variable}`}
       >
         {children}
       </body>
