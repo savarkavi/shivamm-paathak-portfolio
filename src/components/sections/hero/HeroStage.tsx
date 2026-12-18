@@ -27,8 +27,8 @@ export const HeroStage = () => {
           baseColor="#2d2f2f"
           activeColor="#eab308"
           shape="circle"
-          dotSize={2}
-          gap={6}
+          dotSize={1}
+          gap={5}
           proximity={70}
           strength={1}
           bounce={0.6}
@@ -39,7 +39,7 @@ export const HeroStage = () => {
           swell={0.8}
           stretch={0.5}
           glow={0.5}
-          fade={0.1}
+          fade={0}
           intro
           opacity={1}
           mouseInteraction
@@ -54,11 +54,14 @@ export const HeroStage = () => {
         <div className="pointer-events-auto relative h-[clamp(7.5rem,30vw,11rem)] w-screen text-[#FFCA69] sm:h-[24vw] lg:h-160">
           <WarpText
             text="SHIVAMM PAATHAK"
-            subtextLeft="STUDIO"
-            subtextRight="EST. 2015"
-            subtextPosition="bottom"
+            subtextLeft="EST. 2015"
+            subtextLeftPosition="top"
+            subtextLeftAlign="center"
+            // subtextRight="STUDIO"
+            // subtextRightPosition="bottom"
+            // subtextRightAlign="center"
             subtextFontFamily="var(--font-anton)"
-            subtextFontSize="6rem"
+            subtextFontSize={isDesktop ? "6rem" : "7.25rem"}
             subtextFontWeight={800}
             subtextLetterSpacing="0.06em"
             subtextGap={0.14}

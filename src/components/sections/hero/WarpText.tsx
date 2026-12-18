@@ -37,6 +37,10 @@ export interface Props {
   subtextLeft?: string;
   subtextRight?: string;
   subtextPosition?: "top" | "bottom";
+  subtextLeftPosition?: "top" | "bottom";
+  subtextRightPosition?: "top" | "bottom";
+  subtextLeftAlign?: "left" | "center" | "right";
+  subtextRightAlign?: "left" | "center" | "right";
   subtextFontSize?: string | number;
   subtextFontFamily?: string;
   subtextFontWeight?: string | number;
@@ -61,6 +65,10 @@ interface RuntimeProps {
   subtextLeft: string;
   subtextRight: string;
   subtextPosition: "top" | "bottom";
+  subtextLeftPosition: "top" | "bottom";
+  subtextRightPosition: "top" | "bottom";
+  subtextLeftAlign: "left" | "center" | "right";
+  subtextRightAlign: "left" | "center" | "right";
   subtextFontSize: string | number;
   subtextFontFamily: string;
   subtextFontWeight: string | number;
@@ -604,10 +612,13 @@ const buildTextCanvas = ({
       const rightWidth = props.subtextRight
         ? measureLine(ctx, props.subtextRight, subLetterSpacing)
         : 0;
-      const combinedWidth = leftWidth + rightWidth;
+      const sameRow = props.subtextLeftPosition === props.subtextRightPosition;
+      const requiredWidth = sameRow
+        ? leftWidth + rightWidth
+        : Math.max(leftWidth, rightWidth);
       const subMaxWidth = renderedWidest * 0.88;
-      if (combinedWidth > subMaxWidth && combinedWidth > 0) {
-        const subFit = subMaxWidth / combinedWidth;
+      if (requiredWidth > subMaxWidth && requiredWidth > 0) {
+        const subFit = subMaxWidth / requiredWidth;
         subFontSizePx *= subFit;
         subLetterSpacing *= subFit;
         applySubFont();
@@ -625,10 +636,13 @@ const buildTextCanvas = ({
       subMetrics.actualBoundingBoxDescent > 0
         ? subMetrics.actualBoundingBoxDescent
         : subFontSizePx * 0.38;
-    const subY =
-      props.subtextPosition === "top"
-        ? mainTopY - fontSizePx * props.subtextGap - subDescent
-        : mainBottomY + fontSizePx * props.subtextGap + subAscent;
+    const topSubY = mainTopY - fontSizePx * props.subtextGap - subDescent;
+    const bottomSubY = mainBottomY + fontSizePx * props.subtextGap + subAscent;
+    const subY = props.subtextPosition === "top" ? topSubY : bottomSubY;
+    const leftSubY =
+      props.subtextLeftPosition === "top" ? topSubY : bottomSubY;
+    const rightSubY =
+      props.subtextRightPosition === "top" ? topSubY : bottomSubY;
 
     if (props.subtextMarquee) {
       const items = [props.subtextLeft, props.subtextRight].filter(Boolean);
@@ -680,25 +694,31 @@ const buildTextCanvas = ({
     } else {
       const leftEdge = width / 2 - renderedWidest / 2;
       const rightEdge = width / 2 + renderedWidest / 2;
+      const getSubtextX = (align: "left" | "center" | "right") =>
+        align === "left"
+          ? leftEdge
+          : align === "right"
+            ? rightEdge
+            : width / 2;
 
       if (props.subtextLeft) {
         drawLine(
           ctx,
           props.subtextLeft,
-          leftEdge,
-          subY,
+          getSubtextX(props.subtextLeftAlign),
+          leftSubY,
           subLetterSpacing,
-          "left",
+          props.subtextLeftAlign,
         );
       }
       if (props.subtextRight) {
         drawLine(
           ctx,
           props.subtextRight,
-          rightEdge,
-          subY,
+          getSubtextX(props.subtextRightAlign),
+          rightSubY,
           subLetterSpacing,
-          "right",
+          props.subtextRightAlign,
         );
       }
     }
@@ -753,6 +773,10 @@ const WarpText = ({
   subtextLeft = "",
   subtextRight = "",
   subtextPosition = "bottom",
+  subtextLeftPosition,
+  subtextRightPosition,
+  subtextLeftAlign = "left",
+  subtextRightAlign = "right",
   subtextFontSize = "2.5rem",
   subtextFontFamily = "",
   subtextFontWeight = 800,
@@ -764,6 +788,8 @@ const WarpText = ({
   style,
 }: Props) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const resolvedSubtextLeftPosition = subtextLeftPosition ?? subtextPosition;
+  const resolvedSubtextRightPosition = subtextRightPosition ?? subtextPosition;
   const propsRef = useRef<RuntimeProps>({
     text,
     color,
@@ -777,6 +803,10 @@ const WarpText = ({
     subtextLeft,
     subtextRight,
     subtextPosition,
+    subtextLeftPosition: resolvedSubtextLeftPosition,
+    subtextRightPosition: resolvedSubtextRightPosition,
+    subtextLeftAlign,
+    subtextRightAlign,
     subtextFontSize,
     subtextFontFamily,
     subtextFontWeight,
@@ -814,6 +844,10 @@ const WarpText = ({
       subtextLeft,
       subtextRight,
       subtextPosition,
+      subtextLeftPosition: resolvedSubtextLeftPosition,
+      subtextRightPosition: resolvedSubtextRightPosition,
+      subtextLeftAlign,
+      subtextRightAlign,
       subtextFontSize,
       subtextFontFamily,
       subtextFontWeight,
@@ -850,6 +884,10 @@ const WarpText = ({
     subtextLeft,
     subtextRight,
     subtextPosition,
+    resolvedSubtextLeftPosition,
+    resolvedSubtextRightPosition,
+    subtextLeftAlign,
+    subtextRightAlign,
     subtextFontSize,
     subtextFontFamily,
     subtextFontWeight,
@@ -885,6 +923,10 @@ const WarpText = ({
     subtextLeft,
     subtextRight,
     subtextPosition,
+    resolvedSubtextLeftPosition,
+    resolvedSubtextRightPosition,
+    subtextLeftAlign,
+    subtextRightAlign,
     subtextFontSize,
     subtextFontFamily,
     subtextFontWeight,
