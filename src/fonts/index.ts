@@ -1,4 +1,5 @@
 import {
+  Akatab,
   Anton,
   Archivo_Black,
   Unbounded,
@@ -7,6 +8,12 @@ import {
   Reenie_Beanie,
 } from "next/font/google";
 import localFont from "next/font/local";
+
+export const akatab = Akatab({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800", "900"],
+  variable: "--font-akatab",
+});
 
 export const anton = Anton({
   subsets: ["latin"],

@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
+  --font-sans: var(--font-akatab), sans-serif;
+  --font-akatab: var(--font-akatab);
   --font-anton: var(--font-anton);
   --font-switzer: var(--font-switzer-family);
   --font-archivo: var(--font-archivo-black);

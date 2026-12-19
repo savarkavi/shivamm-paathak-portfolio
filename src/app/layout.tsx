@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import {
+  akatab,
   anton,
   archivoBlack,
   bbhHegarty,
@@ -23,7 +24,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${switzer.className} ${switzer.variable} ${anton.className} ${anton.variable} ${archivoBlack.className} ${unbounded.className} ${unbounded.variable} ${bbhHegarty.className} ${bbhHegarty.variable} ${galada.className} ${galada.variable} ${reenieBeanie.variable}`}
+        className={`${akatab.className} ${akatab.variable} ${switzer.variable} ${anton.variable} ${archivoBlack.variable} ${unbounded.variable} ${bbhHegarty.variable} ${galada.variable} ${reenieBeanie.variable}`}
       >
         {children}
       </body>
