@@ -1,6 +1,7 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import TransitionLink from "@/components/layout/TransitionLink";
+import ScrambleHoverText from "@/components/ui/ScrambleHoverText";
 import type { WorkCategory } from "@/sanity/lib/queries";
 
 interface CategoryIndicatorProps {
@@ -42,9 +43,10 @@ const CategoryIndicator = ({
             key={cat._id}
             className={`category-item category-item-${cat.slug} absolute inset-x-0 top-0 mx-auto flex h-full w-fit items-center justify-center px-2 text-center whitespace-nowrap opacity-0 hover:text-white/70 ${activeCategory === cat.slug ? "pointer-events-auto" : "pointer-events-none"}`}
           >
-            <span className="block text-center text-sm uppercase lg:text-lg">
-              {cat.title}
-            </span>
+            <ScrambleHoverText
+              label={cat.title}
+              className="text-center text-sm uppercase lg:text-lg"
+            />
           </TransitionLink>
         ))}
       </div>

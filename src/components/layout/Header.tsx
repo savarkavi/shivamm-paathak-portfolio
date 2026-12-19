@@ -1,116 +1,14 @@
 "use client";
 
-import { useRef } from "react";
 import { usePathname } from "next/navigation";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
 import { MdLocationPin } from "react-icons/md";
 import ISTClock from "./ISTClock";
 import TransitionLink from "./TransitionLink";
+import ScrambleHoverText from "@/components/ui/ScrambleHoverText";
 import { useHeroScene } from "@/components/sections/hero/HeroSceneContext";
 
-gsap.registerPlugin(useGSAP);
-
-type AnimatedLabelProps = {
-  label: string;
-  className?: string;
-};
-
-const AnimatedHeaderLabel = ({ label, className }: AnimatedLabelProps) => {
-  const rootRef = useRef<HTMLSpanElement>(null);
-
-  useGSAP(
-    () => {
-      const root = rootRef.current;
-      if (!root) return;
-
-      const originals = root.querySelectorAll<HTMLElement>(
-        "[data-char-original]",
-      );
-      const duplicates = root.querySelectorAll<HTMLElement>(
-        "[data-char-duplicate]",
-      );
-
-      gsap.set(originals, { yPercent: 0 });
-      gsap.set(duplicates, { yPercent: 100 });
-
-      const animateIn = () => {
-        gsap.killTweensOf([originals, duplicates]);
-
-        gsap.to(originals, {
-          yPercent: -100,
-          duration: 0.45,
-          stagger: 0.03,
-          ease: "power2.out",
-        });
-
-        gsap.to(duplicates, {
-          yPercent: 0,
-          duration: 0.45,
-          stagger: 0.03,
-          ease: "power2.out",
-        });
-      };
-
-      const animateOut = () => {
-        gsap.killTweensOf([originals, duplicates]);
-
-        gsap.to(originals, {
-          yPercent: 0,
-          duration: 0.45,
-          stagger: 0.03,
-          ease: "power2.out",
-        });
-
-        gsap.to(duplicates, {
-          yPercent: 100,
-          duration: 0.45,
-          stagger: 0.03,
-          ease: "power2.out",
-        });
-      };
-
-      root.addEventListener("mouseenter", animateIn);
-      root.addEventListener("mouseleave", animateOut);
-
-      return () => {
-        root.removeEventListener("mouseenter", animateIn);
-        root.removeEventListener("mouseleave", animateOut);
-      };
-    },
-    { scope: rootRef },
-  );
-
-  return (
-    <span
-      ref={rootRef}
-      className={`inline-flex items-center ${className ?? ""}`}
-      aria-label={label}
-    >
-      {Array.from(label).map((char, index) => {
-        const value = char === " " ? "\u00A0" : char;
-
-        return (
-          <span
-            key={`${char}-${index}`}
-            className="relative inline-block overflow-hidden align-top"
-            aria-hidden="true"
-          >
-            <span data-char-original className="block">
-              {value}
-            </span>
-            <span data-char-duplicate className="absolute inset-0 block">
-              {value}
-            </span>
-          </span>
-        );
-      })}
-    </span>
-  );
-};
-
 const Header = () => {
-  const { isGlyphScene, toggleScene } = useHeroScene();
+  const { isGlyphScene } = useHeroScene();
   const pathname = usePathname();
   const isHome = pathname === "/";
 
@@ -133,13 +31,13 @@ const Header = () => {
       </div>
       <div className="flex items-center gap-8">
         <TransitionLink href="/" className="text-base">
-          <AnimatedHeaderLabel label="Home" />
+          <ScrambleHoverText label="Home" />
         </TransitionLink>
         <TransitionLink href="/archive" className="text-base">
-          <AnimatedHeaderLabel label="Works" />
+          <ScrambleHoverText label="Works" />
         </TransitionLink>
         <TransitionLink href="/about" className="text-base">
-          <AnimatedHeaderLabel label="About" />
+          <ScrambleHoverText label="About" />
         </TransitionLink>
       </div>
       {/* <TransitionLink href="#" className="text-base">
