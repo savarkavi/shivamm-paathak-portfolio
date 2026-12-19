@@ -141,9 +141,9 @@ const MobileHeader = () => {
     <div ref={containerRef}>
       {/* Fixed Header Bar */}
       <div
-        className={`fixed top-0 right-0 left-0 z-100 flex items-center justify-between gap-3 px-4 py-4 leading-4 text-white uppercase sm:px-6 sm:py-5 lg:hidden ${
-          isGlyphScene && isHome ? "glyph-mode" : ""
-        }`}
+        className={`fixed top-0 right-0 left-0 z-100 flex items-center justify-between gap-3 px-4 py-4 leading-4 uppercase sm:px-6 sm:py-5 lg:hidden ${
+          isHome ? "text-neutral-300" : "text-white"
+        } ${isGlyphScene && isHome ? "glyph-mode" : ""}`}
       >
         <div className="flex flex-col gap-0.5 text-[11px] select-none sm:flex-row sm:items-center sm:gap-6 sm:text-xs">
           <p>
@@ -175,9 +175,9 @@ const MobileHeader = () => {
       <div
         ref={overlayRef}
         aria-hidden={!isOpen}
-        className={`fixed inset-0 z-200 flex flex-col !text-white opacity-0 lg:hidden ${
-          isOpen ? "pointer-events-auto" : "pointer-events-none"
-        }`}
+        className={`fixed inset-0 z-200 flex flex-col opacity-0 lg:hidden ${
+          isHome ? "!text-neutral-300" : "!text-white"
+        } ${isOpen ? "pointer-events-auto" : "pointer-events-none"}`}
         style={{
           clipPath: "circle(0% at calc(100% - 40px) 28px)",
           background:
@@ -196,7 +196,11 @@ const MobileHeader = () => {
 
         {/* Top Bar — location + close button */}
         <div className="flex items-center justify-between gap-3 px-4 py-4 uppercase sm:px-6 sm:py-5">
-          <div className="flex flex-col gap-0.5 text-[11px] !text-white/80 select-none sm:flex-row sm:items-center sm:gap-6 sm:text-xs">
+          <div
+            className={`flex flex-col gap-0.5 text-[11px] select-none sm:flex-row sm:items-center sm:gap-6 sm:text-xs ${
+              isHome ? "!text-neutral-300/80" : "!text-white/80"
+            }`}
+          >
             <p>
               Based in{" "}
               <span className="inline-flex items-center gap-1">
@@ -270,7 +274,11 @@ const MobileHeader = () => {
               >
                 <span
                   className={`relative inline-block ${
-                    isActive ? "!text-[#ffbf45]" : "!text-white"
+                    isActive
+                      ? "!text-[#ffbf45]"
+                      : isHome
+                        ? "!text-neutral-300"
+                        : "!text-white"
                   }`}
                 >
                   {item.label}

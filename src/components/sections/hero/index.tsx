@@ -22,7 +22,7 @@ const Hero = ({ aboutInfo, latestProjects }: HeroProps) => {
   const isLandingReady = isIntroComplete && isSceneLoaded;
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-black text-white">
+    <div className="relative h-dvh w-full overflow-hidden bg-black text-neutral-300">
       <LoadingScreen
         isLoaded={isLandingReady}
         onIntroComplete={() => setIsIntroComplete(true)}

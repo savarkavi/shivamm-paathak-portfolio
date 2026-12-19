@@ -85,7 +85,7 @@ export const HeroStage = () => {
           />
         </div>
 
-        <div className="relative z-10 mt-1 max-w-sm px-6 text-center text-white sm:-mt-4 sm:max-w-md lg:hidden">
+        <div className="relative z-10 mt-1 max-w-sm px-6 text-center text-neutral-300 sm:-mt-4 sm:max-w-md lg:hidden">
           <HeroBio className="text-center text-[0.8125rem] leading-relaxed tracking-wide sm:text-sm" />
         </div>
       </div>

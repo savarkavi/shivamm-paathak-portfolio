@@ -116,7 +116,9 @@ const Header = () => {
 
   return (
     <div
-      className={`relative z-60 hidden w-full flex-wrap items-center justify-between gap-3 px-4 py-6 leading-4 text-white ${
+      className={`relative z-60 hidden w-full flex-wrap items-center justify-between gap-3 px-4 py-6 leading-4 ${
+        isHome ? "text-neutral-300" : "text-white"
+      } ${
         isGlyphScene && isHome ? "glyph-mode" : ""
       } uppercase lg:fixed lg:flex lg:px-6`}
     >

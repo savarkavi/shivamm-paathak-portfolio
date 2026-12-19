@@ -24,7 +24,7 @@ const ISTClock = ({ className = "" }: { className?: string }) => {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-white/80 tabular-nums ${className}`.trim()}
+      className={`inline-flex items-center gap-1.5 opacity-80 tabular-nums ${className}`.trim()}
     >
       <span>IST</span>
       <time>{time}</time>

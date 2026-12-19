@@ -109,15 +109,15 @@ const LoadingScreen: FC<LoadingScreenProps> = ({ onIntroComplete }) => {
             ref={contentRef}
             className="pointer-events-auto flex flex-col items-center justify-center gap-6 opacity-0"
           >
-            <p className="text-center text-xl font-bold tracking-[0.35em] text-white uppercase select-none">
+            <p className="text-center text-xl font-bold tracking-[0.35em] text-neutral-300 uppercase select-none">
               Shivamm Paathak{" "}
-              <span className="font-light text-white/80">Studio</span>
+              <span className="font-light text-neutral-300/80">Studio</span>
             </p>
             <button
               type="button"
               onClick={handleEnter}
               disabled={isExiting}
-              className="cursor-pointer bg-transparent px-2 py-1 indent-[0.35em] text-xs font-medium tracking-[0.35em] text-white/70 uppercase transition-colors duration-300 hover:text-white focus-visible:text-white focus-visible:underline focus-visible:underline-offset-4 focus-visible:outline-none"
+              className="cursor-pointer bg-transparent px-2 py-1 indent-[0.35em] text-xs font-medium tracking-[0.35em] text-neutral-300/70 uppercase transition-colors duration-300 hover:text-neutral-200 focus-visible:text-neutral-200 focus-visible:underline focus-visible:underline-offset-4 focus-visible:outline-none"
             >
               ENTER
             </button>

@@ -124,7 +124,7 @@ const LatestProjects = ({
             type="button"
             onClick={handleToggleExpand}
             aria-expanded={isExpanded}
-            className="inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-1 text-[10px] font-medium tracking-[0.18em] text-white/85 uppercase"
+            className="inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-1 text-[10px] font-medium tracking-[0.18em] text-neutral-300/85 uppercase"
           >
             <span>{isExpanded ? "Collapse" : "Expand"}</span>
             <IoChevronUp
